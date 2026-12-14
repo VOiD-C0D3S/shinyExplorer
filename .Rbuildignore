@@ -1,0 +1,6 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.agents$
+^dev$
+^GEMINI\.md$
+^LICENSE\.md$

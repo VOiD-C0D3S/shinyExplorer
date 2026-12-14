@@ -1,0 +1,23 @@
+Package: shinyExplorer
+Title: Windows Explorer-Style Themeable and Pluggable File Picker for Shiny
+Version: 0.0.0.9000
+Authors@R:
+    person("VOiD", "Author", role = c("aut", "cre"))
+Description: Provides a modern, Windows File Explorer-inspired modal file and
+    directory chooser for Shiny applications. Supports custom CSS variables,
+    'bslib' theme inheritance, built-in visual presets, and pluggable UI slots
+    and behavior hooks.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.2.0)
+Imports:
+    fs,
+    htmltools,
+    shiny
+Suggests:
+    bslib,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

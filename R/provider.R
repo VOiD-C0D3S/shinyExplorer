@@ -1,0 +1,431 @@
+#' Create a Root-Jailed Local Filesystem Provider
+#'
+#' Builds a filesystem provider backed by \pkg{fs} that strictly confines all
+#' navigation, listing, folder creation, and preview reads inside declared
+#' \code{roots}.
+#'
+#' @param roots A non-empty character vector of existing directory paths.
+#'   If unnamed, directory basenames are used as labels.
+#' @param show_hidden Logical; whether hidden files (starting with \code{.})
+#'   are shown by default.
+#' @param allow_mkdir Logical; whether users may create folders inside roots.
+#'
+#' @return An object of class \code{c("xpl_local_provider", "xpl_provider")}.
+#' @export
+local_provider <- function(roots, show_hidden = FALSE, allow_mkdir = FALSE) {
+  if (!is.character(roots) || length(roots) == 0L || anyNA(roots)) {
+    stop("`roots` must be a non-empty character vector of directory paths.", call. = FALSE)
+  }
+
+  root_names <- names(roots)
+  if (is.null(root_names)) {
+    root_names <- basename(roots)
+  }
+  empty_names <- !nzchar(root_names)
+  if (any(empty_names)) {
+    root_names[empty_names] <- basename(roots[empty_names])
+  }
+  root_names <- make.unique(root_names, sep = "_")
+
+  normalized_roots <- vapply(roots, function(path) {
+    if (!fs::dir_exists(path)) {
+      stop(sprintf("Root directory does not exist: '%s'", path), call. = FALSE)
+    }
+    as.character(fs::path_real(fs::path_abs(path)))
+  }, character(1L))
+  names(normalized_roots) <- root_names
+
+  structure(
+    list(
+      roots = normalized_roots,
+      show_hidden = isTRUE(show_hidden),
+      allow_mkdir = isTRUE(allow_mkdir)
+    ),
+    class = c("xpl_local_provider", "xpl_provider")
+  )
+}
+
+#' @rdname local_provider
+#' @param provider An \code{xpl_provider} object.
+#' @export
+provider_roots <- function(provider) {
+  UseMethod("provider_roots")
+}
+
+#' @export
+provider_roots.xpl_local_provider <- function(provider) {
+  provider$roots
+}
+
+#' Resolve and Validate a Relative Path Within a Root
+#'
+#' @param provider An \code{xpl_provider} object.
+#' @param root Character scalar naming one of \code{provider_roots(provider)}.
+#' @param rel_path Relative path inside \code{root}.
+#' @param must_exist Logical; if \code{TRUE}, requires the target to exist.
+#'
+#' @return A list with \code{root}, \code{root_path}, \code{rel_path}, and \code{full_path}.
+#' @export
+provider_resolve <- function(provider, root, rel_path = "", must_exist = TRUE) {
+  UseMethod("provider_resolve")
+}
+
+#' @export
+provider_resolve.xpl_local_provider <- function(provider, root, rel_path = "", must_exist = TRUE) {
+  roots <- provider$roots
+  if (!is.character(root) || length(root) != 1L || !(root %in% names(roots))) {
+    stop(sprintf("Unknown root: '%s'", as.character(root)), call. = FALSE)
+  }
+
+  root_real <- roots[[root]]
+  clean_rel <- normalize_rel_path(rel_path)
+
+  candidate <- if (nzchar(clean_rel)) {
+    fs::path(root_real, clean_rel)
+  } else {
+    fs::path(root_real)
+  }
+
+  resolved_real <- if (fs::file_exists(candidate) || fs::dir_exists(candidate)) {
+    as.character(fs::path_real(candidate))
+  } else {
+    if (isTRUE(must_exist)) {
+      stop(sprintf("Path does not exist: '%s'", clean_rel), call. = FALSE)
+    }
+    parent_dir <- fs::path_dir(candidate)
+    if (!fs::dir_exists(parent_dir)) {
+      stop("Parent directory does not exist.", call. = FALSE)
+    }
+    parent_real <- as.character(fs::path_real(parent_dir))
+    assert_inside_root(parent_real, root_real)
+    as.character(fs::path(parent_real, fs::path_file(candidate)))
+  }
+
+  assert_inside_root(resolved_real, root_real)
+
+  final_rel <- if (identical(resolved_real, root_real)) {
+    ""
+  } else {
+    as.character(fs::path_rel(resolved_real, start = root_real))
+  }
+
+  list(
+    root = root,
+    root_path = root_real,
+    rel_path = gsub("\\\\", "/", final_rel),
+    full_path = gsub("\\\\", "/", resolved_real)
+  )
+}
+
+#' List Directory Contents Safely
+#'
+#' @param provider An \code{xpl_provider} object.
+#' @param root Root name.
+#' @param rel_path Relative directory path inside \code{root}.
+#' @param include_hidden Optional logical override for hidden files.
+#'
+#' @return A data.frame of file and directory entries.
+#' @export
+provider_list <- function(provider, root, rel_path = "", include_hidden = NULL) {
+  UseMethod("provider_list")
+}
+
+#' @export
+provider_list.xpl_local_provider <- function(provider, root, rel_path = "", include_hidden = NULL) {
+  target <- provider_resolve(provider, root = root, rel_path = rel_path, must_exist = TRUE)
+  if (!fs::dir_exists(target$full_path)) {
+    stop(sprintf("Target is not a directory: '%s'", target$rel_path), call. = FALSE)
+  }
+
+  show_dot <- if (is.null(include_hidden)) provider$show_hidden else isTRUE(include_hidden)
+
+  entries <- tryCatch(
+    fs::dir_ls(target$full_path, all = show_dot, fail = FALSE),
+    error = function(e) character(0L)
+  )
+
+  if (length(entries) == 0L) {
+    return(empty_entries_df())
+  }
+
+  info <- tryCatch(
+    fs::file_info(entries, fail = FALSE),
+    error = function(e) NULL
+  )
+  if (is.null(info) || nrow(info) == 0L) {
+    return(empty_entries_df())
+  }
+
+  # Keep only entries whose real paths remain inside the root jail (blocks escaping symlinks)
+  real_paths <- vapply(info$path, function(p) {
+    tryCatch(as.character(fs::path_real(p)), error = function(e) "")
+  }, character(1L))
+  inside <- nzchar(real_paths) & vapply(real_paths, function(rp) {
+    identical(rp, target$root_path) || isTRUE(fs::path_has_parent(rp, target$root_path))
+  }, logical(1L))
+
+  info <- info[inside, , drop = FALSE]
+  if (nrow(info) == 0L) {
+    return(empty_entries_df())
+  }
+
+  names_vec <- as.character(fs::path_file(info$path))
+  is_dir <- tolower(as.character(info$type)) == "directory"
+  exts <- ifelse(is_dir, "", tolower(fs::path_ext(names_vec)))
+  rel_paths <- vapply(info$path, function(p) {
+    gsub("\\\\", "/", as.character(fs::path_rel(p, start = target$root_path)))
+  }, character(1L))
+
+  size_bytes <- ifelse(is_dir, NA_real_, as.numeric(info$size))
+  size_label <- ifelse(is_dir, "", format_bytes(size_bytes))
+  type_label <- ifelse(
+    is_dir,
+    "File folder",
+    ifelse(nzchar(exts), paste0(toupper(exts), " File"), "File")
+  )
+  mod_time <- ifelse(
+    is.na(info$modification_time),
+    "",
+    format(info$modification_time, "%Y-%m-%d %H:%M")
+  )
+
+  df <- data.frame(
+    name = names_vec,
+    root = rep(root, nrow(info)),
+    rel_path = rel_paths,
+    full_path = gsub("\\\\", "/", as.character(info$path)),
+    is_dir = is_dir,
+    ext = exts,
+    type = type_label,
+    size_bytes = size_bytes,
+    size = size_label,
+    modified_ts = as.numeric(info$modification_time),
+    modified = mod_time,
+    stringsAsFactors = FALSE
+  )
+
+  # Folders first, then case-insensitive alphabetical order
+  ord <- order(!df$is_dir, tolower(df$name))
+  df[ord, , drop = FALSE]
+}
+
+#' List Immediate Subdirectories for Navigation Tree
+#'
+#' @param provider An \code{xpl_provider} object.
+#' @param root Root name.
+#' @param rel_path Relative directory path.
+#'
+#' @return A data.frame of child directories.
+#' @export
+provider_tree <- function(provider, root, rel_path = "") {
+  UseMethod("provider_tree")
+}
+
+#' @export
+provider_tree.xpl_local_provider <- function(provider, root, rel_path = "") {
+  df <- provider_list(provider, root = root, rel_path = rel_path)
+  df[df$is_dir, c("name", "root", "rel_path", "full_path"), drop = FALSE]
+}
+
+#' Create a Subdirectory Safely Inside a Root
+#'
+#' @param provider An \code{xpl_provider} object.
+#' @param root Root name.
+#' @param rel_path Parent relative directory path.
+#' @param name New folder name.
+#'
+#' @return Resolved path metadata list for the created directory.
+#' @export
+provider_mkdir <- function(provider, root, rel_path = "", name) {
+  UseMethod("provider_mkdir")
+}
+
+#' @export
+provider_mkdir.xpl_local_provider <- function(provider, root, rel_path = "", name) {
+  if (!isTRUE(provider$allow_mkdir)) {
+    stop("Folder creation is disabled by this provider.", call. = FALSE)
+  }
+  validate_entry_name(name)
+  child_rel <- if (nzchar(rel_path)) paste0(rel_path, "/", name) else name
+  target <- provider_resolve(provider, root = root, rel_path = child_rel, must_exist = FALSE)
+  if (fs::dir_exists(target$full_path) || fs::file_exists(target$full_path)) {
+    stop(sprintf("An entry named '%s' already exists.", name), call. = FALSE)
+  }
+  fs::dir_create(target$full_path, recurse = FALSE)
+  provider_resolve(provider, root = root, rel_path = child_rel, must_exist = TRUE)
+}
+
+#' Read Safe Preview Metadata and Content for an Entry
+#'
+#' @param provider An \code{xpl_provider} object.
+#' @param root Root name.
+#' @param rel_path Relative path to file or directory.
+#' @param max_bytes Maximum text preview bytes.
+#'
+#' @return A list describing preview metadata and content.
+#' @export
+provider_preview <- function(provider, root, rel_path = "", max_bytes = 24576L) {
+  UseMethod("provider_preview")
+}
+
+#' @export
+provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", max_bytes = 24576L) {
+  target <- provider_resolve(provider, root = root, rel_path = rel_path, must_exist = TRUE)
+  info <- fs::file_info(target$full_path)
+  is_dir <- fs::dir_exists(target$full_path)
+  name <- if (nzchar(target$rel_path)) as.character(fs::path_file(target$full_path)) else root
+  ext <- if (is_dir) "" else tolower(fs::path_ext(name))
+
+  base <- list(
+    name = name,
+    root = root,
+    rel_path = target$rel_path,
+    full_path = target$full_path,
+    is_dir = is_dir,
+    ext = ext,
+    size = if (is_dir) "" else format_bytes(as.numeric(info$size)),
+    size_bytes = as.numeric(info$size),
+    modified = if (is.na(info$modification_time)) "" else format(info$modification_time, "%Y-%m-%d %H:%M:%S")
+  )
+
+  if (is_dir) {
+    children <- tryCatch(fs::dir_ls(target$full_path, fail = FALSE), error = function(e) character(0L))
+    base$kind <- "dir"
+    base$item_count <- length(children)
+    return(base)
+  }
+
+  text_exts <- c(
+    "r", "rmd", "qmd", "rnw", "py", "js", "ts", "css", "scss", "html", "htm",
+    "json", "yaml", "yml", "toml", "xml", "csv", "tsv", "txt", "md", "log",
+    "sql", "sh", "ps1", "bat", "dcf", "gitignore", "rbuildignore"
+  )
+  image_exts <- c("png", "jpg", "jpeg", "gif", "webp", "svg")
+
+  if (ext %in% image_exts && as.numeric(info$size) <= 2 * 1024 * 1024) {
+    mime <- switch(
+      ext,
+      svg = "image/svg+xml",
+      jpg = "image/jpeg",
+      jpeg = "image/jpeg",
+      paste0("image/", ext)
+    )
+    raw_bytes <- readBin(target$full_path, what = "raw", n = as.integer(info$size))
+    base$kind <- "image"
+    base$data_uri <- paste0("data:", mime, ";base64,", base64_encode_raw(raw_bytes))
+    return(base)
+  }
+
+  if (ext %in% text_exts || (!nzchar(ext) && as.numeric(info$size) <= max_bytes)) {
+    n_read <- as.integer(min(as.numeric(info$size), max_bytes))
+    raw_bytes <- if (n_read > 0L) readBin(target$full_path, what = "raw", n = n_read) else raw(0L)
+    if (!any(raw_bytes == as.raw(0x00))) {
+      txt <- rawToChar(raw_bytes)
+      Encoding(txt) <- "UTF-8"
+      txt <- iconv(txt, from = "UTF-8", to = "UTF-8", sub = "\uFFFD")
+      base$kind <- "text"
+      base$text <- txt
+      base$truncated <- as.numeric(info$size) > max_bytes
+      return(base)
+    }
+  }
+
+  base$kind <- "binary"
+  base
+}
+
+# Internal helpers -------------------------------------------------------------
+
+normalize_rel_path <- function(rel_path) {
+  if (is.null(rel_path) || length(rel_path) == 0L || is.na(rel_path) || !nzchar(rel_path)) {
+    return("")
+  }
+  p <- gsub("\\\\", "/", as.character(rel_path[[1L]]))
+  if (any(charToRaw(p) == as.raw(0x00))) {
+    stop("Invalid null byte in path.", call. = FALSE)
+  }
+  if (grepl("^(/|[A-Za-z]:)", p)) {
+    stop("Relative path must not be absolute or include a drive prefix.", call. = FALSE)
+  }
+  parts <- strsplit(p, "/", fixed = TRUE)[[1L]]
+  parts <- parts[nzchar(parts) & parts != "."]
+  if (any(parts == "..")) {
+    stop("Path traversal ('..') is not permitted.", call. = FALSE)
+  }
+  paste(parts, collapse = "/")
+}
+
+assert_inside_root <- function(resolved_real, root_real) {
+  ok <- identical(resolved_real, root_real) || isTRUE(fs::path_has_parent(resolved_real, root_real))
+  if (!ok) {
+    stop("Access denied: path resolves outside the allowed root directory.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+validate_entry_name <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name) || !nzchar(trimws(name))) {
+    stop("Name must be a non-empty string.", call. = FALSE)
+  }
+  if (is_invalid_filename(name)) {
+    stop(sprintf("Invalid folder or file name: '%s'", name), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+is_invalid_filename <- function(name) {
+  raw_bytes <- charToRaw(name)
+  has_ctrl <- any(raw_bytes < as.raw(0x20))
+  name %in% c(".", "..") || has_ctrl || grepl('[<>:"/\\\\|?*]', name)
+}
+
+empty_entries_df <- function() {
+  data.frame(
+    name = character(0L),
+    root = character(0L),
+    rel_path = character(0L),
+    full_path = character(0L),
+    is_dir = logical(0L),
+    ext = character(0L),
+    type = character(0L),
+    size_bytes = numeric(0L),
+    size = character(0L),
+    modified_ts = numeric(0L),
+    modified = character(0L),
+    stringsAsFactors = FALSE
+  )
+}
+
+format_bytes <- function(bytes) {
+  vapply(bytes, function(b) {
+    if (is.na(b)) return("")
+    if (b < 1024) return(paste0(round(b), " B"))
+    units <- c("KB", "MB", "GB", "TB")
+    idx <- min(floor(log(b, 1024)), length(units))
+    val <- b / (1024^idx)
+    sprintf("%.1f %s", val, units[[idx]])
+  }, character(1L))
+}
+
+base64_encode_raw <- function(x) {
+  if (length(x) == 0L) return("")
+  alphabet <- c(LETTERS, letters, as.character(0:9), "+", "/")
+  bytes <- as.integer(x)
+  n <- length(bytes)
+  pad <- (3L - (n %% 3L)) %% 3L
+  if (pad > 0L) bytes <- c(bytes, rep(0L, pad))
+  mat <- matrix(bytes, nrow = 3L)
+  triples <- bitwShiftL(mat[1L, ], 16L) + bitwShiftL(mat[2L, ], 8L) + mat[3L, ]
+  idx <- c(
+    bitwAnd(bitwShiftR(triples, 18L), 63L),
+    bitwAnd(bitwShiftR(triples, 12L), 63L),
+    bitwAnd(bitwShiftR(triples, 6L), 63L),
+    bitwAnd(triples, 63L)
+  )
+  idx <- as.vector(matrix(idx, nrow = 4L, byrow = TRUE)) + 1L
+  chars <- alphabet[idx]
+  if (pad > 0L) {
+    chars[(length(chars) - pad + 1L):length(chars)] <- "="
+  }
+  paste(chars, collapse = "")
+}
