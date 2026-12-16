@@ -1,0 +1,71 @@
+url: https://vatsal9195.github.io/shinyExplorer
+
+template:
+  bootstrap: 5
+  light-switch: true
+  bslib:
+    primary: "#0067c0"
+
+home:
+  title: shinyExplorer — Windows Explorer-Style File Picker for Shiny
+  description: >
+    Modern, Windows File Explorer-inspired modal file and directory chooser for
+    Shiny with CSS variable theming, bslib inheritance, and pluggable UI/server
+    slots.
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github, lightswitch]
+
+reference:
+  - title: Explorer Module & Controls
+    desc: Core UI triggers, server module, programmatic modal controls, and demo launcher.
+    contents:
+      - explorer_button
+      - explorer_ui
+      - explorer_server
+      - open_explorer
+      - close_explorer
+      - explorer_dependency
+      - run_demo
+
+  - title: Theming
+    desc: Presets, bslib integration, --xpl-* CSS tokens, and scoped custom CSS.
+    contents:
+      - explorer_theme
+
+  - title: Pluggable Slots
+    desc: Inject custom UI tags or Shiny modules into modal regions.
+    contents:
+      - explorer_slots
+      - explorer_slot
+
+  - title: Columns & Behavior Hooks
+    desc: Customize Details-view columns, file icons, search/extension filters, and validation.
+    contents:
+      - explorer_columns
+      - explorer_column
+      - default_icon_fn
+      - default_filter_fn
+      - default_validate_fn
+
+  - title: Storage Providers
+    desc: Root-jailed local filesystem provider and extensible S3 storage generics.
+    contents:
+      - local_provider
+      - provider_roots
+      - provider_resolve
+      - provider_list
+      - provider_tree
+      - provider_mkdir
+      - provider_preview
+
+articles:
+  - title: Guides
+    navbar: Articles
+    contents:
+      - shinyExplorer
+      - theming
+      - pluggable-slots-and-hooks
+      - providers-and-security

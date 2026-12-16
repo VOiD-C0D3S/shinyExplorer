@@ -2,6 +2,9 @@
 ^\.Rproj\.user$
 ^\.agents$
 ^\.github$
+^_pkgdown\.yml$
 ^dev$
+^docs$
 ^GEMINI\.md$
 ^LICENSE\.md$
+^pkgdown$

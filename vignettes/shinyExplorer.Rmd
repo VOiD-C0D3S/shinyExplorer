@@ -1,0 +1,162 @@
+---
+title: "Get Started with shinyExplorer"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get Started with shinyExplorer}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+`shinyExplorer` provides a Windows File Explorer-inspired modal file and directory
+chooser for Shiny applications. It combines a familiar three-pane desktop layout
+(navigation tree, details/grid file view, and preview pane) with root-jailed
+server filesystem access, three-tier theming, and pluggable UI/server slots.
+
+## Installation
+
+Install the development version from GitHub:
+
+```{r eval = FALSE}
+# install.packages("devtools")
+devtools::install_github("Vatsal9195/shinyExplorer")
+```
+
+To try the bundled multi-example Shiny app immediately:
+
+```{r eval = FALSE}
+shinyExplorer::run_demo()
+```
+
+## Minimal Shiny App
+
+Every picker pairs a UI trigger (`explorer_button()`) with `explorer_server()`
+using a matching module `id`:
+
+```{r eval = FALSE}
+library(shiny)
+library(shinyExplorer)
+
+ui <- fluidPage(
+  titlePanel("shinyExplorer Quick Start"),
+  explorer_button("picker", "Open File...", icon = icon("folder-open")),
+  verbatimTextOutput("selected")
+)
+
+server <- function(input, output, session) {
+  picked <- explorer_server(
+    id = "picker",
+    roots = c(Home = fs::path_home()),
+    mode = "file",
+    allow_mkdir = TRUE
+  )
+
+  output$selected <- renderPrint(picked())
+}
+
+shinyApp(ui, server)
+```
+
+## Return Value Structure
+
+`explorer_server()` returns a `shiny::reactive()` expression whose value is
+`NULL` until the user confirms a selection. Once confirmed, it evaluates to a
+named list:
+
+| Field | Description |
+| :--- | :--- |
+| `paths` | Character vector of resolved absolute path(s) on the server. |
+| `rel_paths` | Character vector of path(s) relative to `root`. |
+| `root` | Name of the selected root directory. |
+| `names` | Base file or folder name(s). |
+| `mode` | Picker mode (`"file"`, `"files"`, `"dir"`, or `"save"`). |
+| `is_dir` | Logical indicating whether the selection is a directory. |
+| `exists` | Logical (only in `"save"` mode) indicating if the target already exists. |
+
+## Picker Modes
+
+`explorer_server()` supports four selection modes via `mode`:
+
+- **`"file"`**: Select a single existing file (double-clicking a file confirms immediately).
+- **`"files"`**: Multi-select files using `Ctrl+Click` or `Shift+Click`.
+- **`"dir"`**: Choose an existing folder (or confirm with no item selected to pick the current folder).
+- **`"save"`**: Enter or pick a filename in the editable footer input; `validate_fn` checks for invalid filename characters and `build_confirmed_result()` reports `exists = TRUE/FALSE`.
+
+```{r eval = FALSE}
+save_target <- explorer_server(
+  id = "save_report",
+  roots = c(Reports = tempdir()),
+  mode = "save",
+  default_filename = "summary.csv",
+  filetypes = list("CSV files" = "csv", "All files" = "*"),
+  allow_mkdir = TRUE
+)
+```
+
+## Programmatic Open and Close
+
+If you want to launch the modal from custom server logic (for example, a row
+button, menu item, or observer) instead of `explorer_button()`, mount the assets
+with `explorer_ui()` and call `open_explorer()` / `close_explorer()` on the
+reactive returned by `explorer_server()`:
+
+```{r eval = FALSE}
+ui <- fluidPage(
+  explorer_ui("picker"),
+  actionButton("launch", "Choose Dataset")
+)
+
+server <- function(input, output, session) {
+  picked <- explorer_server("picker", roots = c(Data = tempdir()))
+
+  observeEvent(input$launch, {
+    open_explorer(picked)
+  })
+}
+```
+
+## Filtering by File Type
+
+Pass `filetypes` as either a character vector of extensions or a named list to
+populate the footer dropdown:
+
+```{r eval = FALSE}
+# Single extension filter + "All files (*.*)" fallback
+explorer_server("csv_picker", roots = c(Data = tempdir()), filetypes = c("csv", "tsv"))
+
+# Named filter groups
+explorer_server(
+  id = "multi_filter",
+  roots = c(Project = getwd()),
+  filetypes = list(
+    "Tabular data" = c("csv", "tsv", "parquet"),
+    "R scripts"    = c("r", "rmd", "qmd"),
+    "All files"    = "*"
+  )
+)
+```
+
+## Built-in UX and Keyboard Shortcuts
+
+Inside the open modal, users can navigate with:
+
+- **Mouse**: Click breadcrumbs or edit the address bar directly, expand/collapse the `Locations` tree, switch between **Details** (sortable columns) and **Grid** views, and toggle the **Preview** pane.
+- **Keyboard**:
+  - `ArrowUp` / `ArrowDown`: Move selection in the active folder.
+  - `Enter`: Open selected folder or confirm selected file (or submit in `"save"` mode).
+  - `Backspace` / `Alt+Up`: Navigate to the parent directory.
+  - `Alt+Left` / `Alt+Right`: Navigate Back and Forward in history.
+  - `Ctrl+F` (or `Cmd+F` on macOS): Focus the live folder search box.
+  - `Escape`: Cancel and close the modal.
+
+## Next Steps
+
+- Customize presets, `bslib` inheritance, and `--xpl-*` CSS variables in `vignette("theming")`.
+- Add custom UI/server plugins, columns, and hooks in `vignette("pluggable-slots-and-hooks")`.
+- Learn about root-jailing and custom storage backends in `vignette("providers-and-security")`.
