@@ -1,6 +1,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^\.agents$
+^\.github$
 ^dev$
 ^GEMINI\.md$
 ^LICENSE\.md$
