@@ -3,6 +3,7 @@
 
   const stateCache = new Map();
   const anchorCache = new Map();
+  const previewModeCache = new Map();
 
   const ICONS = {
     folder:
@@ -108,6 +109,18 @@
         return;
       }
 
+      const prevTab = e.target.closest("[data-xpl-preview-tab]");
+      if (prevTab) {
+        const mode = prevTab.getAttribute("data-xpl-preview-tab");
+        previewModeCache.set(overlay.id, mode);
+        const st = stateCache.get(overlay.id);
+        const prevBody = overlay.querySelector('[data-xpl-role="preview-body"]');
+        if (prevBody && st && st.preview) {
+          prevBody.innerHTML = renderPreviewHtml(st.preview, mode);
+        }
+        return;
+      }
+
       const itemEl = e.target.closest("[data-xpl-rel-item]");
       if (itemEl) {
         handleItemClick(overlay, itemEl, e);
@@ -200,6 +213,9 @@
       });
     }
 
+    // Pane drag & keyboard resizing
+    bindResizers(overlay);
+
     // Keyboard shortcuts inside modal
     overlay.addEventListener("keydown", function (e) {
       const tag = (e.target && e.target.tagName) || "";
@@ -282,9 +298,81 @@
       setShinyInput(overlay, "xpl_view_mode", "grid");
     } else if (action === "toggle_preview") {
       setShinyInput(overlay, "xpl_preview_toggle", Date.now());
+    } else if (action === "clear_filters") {
+      setShinyInput(overlay, "xpl_clear_filters", Date.now());
     } else if (action === "mkdir") {
       openInlineMkdir(overlay);
     }
+  }
+
+  function bindResizers(overlay) {
+    const bodyEl = overlay.querySelector(".xpl-body");
+    const sidebarEl = overlay.querySelector(".xpl-sidebar");
+    const previewEl = overlay.querySelector(".xpl-preview");
+    const resizers = overlay.querySelectorAll("[data-xpl-resizer]");
+    if (!bodyEl || resizers.length === 0) return;
+
+    resizers.forEach(function (handle) {
+      const targetKind = handle.getAttribute("data-xpl-resizer");
+      const targetEl = targetKind === "sidebar" ? sidebarEl : previewEl;
+      if (!targetEl) return;
+
+      const clampWidth = function (desired) {
+        const minW = targetKind === "sidebar" ? 140 : 180;
+        const maxW = targetKind === "sidebar" ? 420 : 520;
+        const otherEl = targetKind === "sidebar" ? previewEl : sidebarEl;
+        const otherVisible = otherEl && getComputedStyle(otherEl).display !== "none";
+        const otherW = otherVisible ? otherEl.getBoundingClientRect().width : 0;
+        const maxAllowed = Math.max(minW, bodyEl.getBoundingClientRect().width - otherW - 250);
+        return Math.max(minW, Math.min(Math.min(maxW, maxAllowed), desired));
+      };
+
+      handle.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        const startX = e.clientX;
+        const startW = targetEl.getBoundingClientRect().width;
+        handle.classList.add("is-resizing");
+        bodyEl.classList.add("is-resizing");
+
+        const onMove = function (ev) {
+          const delta = ev.clientX - startX;
+          const nextW = targetKind === "sidebar" ? startW + delta : startW - delta;
+          targetEl.style.width = Math.round(clampWidth(nextW)) + "px";
+        };
+
+        const onUp = function () {
+          handle.classList.remove("is-resizing");
+          bodyEl.classList.remove("is-resizing");
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+        };
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+
+      handle.addEventListener("dblclick", function () {
+        targetEl.style.width = "";
+      });
+
+      handle.addEventListener("keydown", function (e) {
+        if (e.key === "Home") {
+          e.preventDefault();
+          targetEl.style.width = "";
+          return;
+        }
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const step = e.shiftKey ? 48 : 16;
+        const sign = e.key === "ArrowRight" ? 1 : -1;
+        const delta = targetKind === "sidebar" ? sign * step : -sign * step;
+        const curW = targetEl.getBoundingClientRect().width;
+        targetEl.style.width = Math.round(clampWidth(curW + delta)) + "px";
+      });
+    });
   }
 
   function openInlineMkdir(overlay) {
@@ -473,9 +561,14 @@
     if (itemsEl && emptyEl) {
       if (items.length === 0) {
         itemsEl.innerHTML = "";
-        emptyEl.style.display = "block";
+        itemsEl.style.display = "none";
+        emptyEl.style.display = "flex";
+        emptyEl.classList.toggle("is-error", !!payload.list_error);
+        emptyEl.innerHTML = renderEmptyStateHtml(overlay, payload);
       } else {
+        itemsEl.style.display = "";
         emptyEl.style.display = "none";
+        emptyEl.classList.remove("is-error");
         if (payload.view_mode === "grid") {
           itemsEl.innerHTML = items
             .map(function (it) {
@@ -557,7 +650,18 @@
     // Default Preview pane
     const prevBody = overlay.querySelector('[data-xpl-role="preview-body"]');
     if (prevBody && payload.preview) {
-      prevBody.innerHTML = renderPreviewHtml(payload.preview);
+      prevBody.innerHTML = renderPreviewHtml(payload.preview, previewModeCache.get(overlay.id) || "table");
+    }
+
+    // Sync search & filetype inputs with server state
+    const searchInput = overlay.querySelector('[data-xpl-role="search-input"]');
+    if (searchInput && document.activeElement !== searchInput && typeof payload.search === "string") {
+      searchInput.value = payload.search;
+    }
+
+    const filetypeSelect = overlay.querySelector('[data-xpl-role="filetype-select"]');
+    if (filetypeSelect && document.activeElement !== filetypeSelect && payload.ext_filter_name) {
+      filetypeSelect.value = payload.ext_filter_name;
     }
 
     // Footer status, filename & validation
@@ -620,11 +724,75 @@
       .join("");
   }
 
-  function renderPreviewHtml(prev) {
+  function renderEmptyStateHtml(overlay, payload) {
+    if (payload.list_error) {
+      const upBtn = payload.can_up
+        ? '<button type="button" class="xpl-btn xpl-btn-secondary" data-xpl-action="up">Go Up</button>'
+        : "";
+      return (
+        '<div class="xpl-empty-icon">' +
+        ICONS.doc +
+        "</div>" +
+        '<div class="xpl-empty-title">Unable to open folder</div>' +
+        '<div class="xpl-empty-desc">' +
+        escapeHtml(payload.list_error) +
+        "</div>" +
+        '<div class="xpl-empty-actions">' +
+        upBtn +
+        '<button type="button" class="xpl-btn xpl-btn-primary" data-xpl-action="refresh">Retry</button>' +
+        "</div>"
+      );
+    }
+
+    if (payload.has_active_filter) {
+      return (
+        '<div class="xpl-empty-icon">' +
+        ICONS.doc +
+        "</div>" +
+        '<div class="xpl-empty-title">No matching items</div>' +
+        '<div class="xpl-empty-desc">Nothing in this folder matches your current search or file type filter.</div>' +
+        '<div class="xpl-empty-actions">' +
+        '<button type="button" class="xpl-btn xpl-btn-secondary" data-xpl-action="clear_filters">Clear filters</button>' +
+        "</div>"
+      );
+    }
+
+    const allowMkdir = overlay.getAttribute("data-xpl-allow-mkdir") === "1";
+    const mkdirCta = allowMkdir
+      ? '<div class="xpl-empty-actions"><button type="button" class="xpl-btn xpl-btn-secondary" data-xpl-action="mkdir">New folder</button></div>'
+      : "";
+    return (
+      '<div class="xpl-empty-icon">' +
+      ICONS.folder +
+      "</div>" +
+      '<div class="xpl-empty-title">This folder is empty</div>' +
+      '<div class="xpl-empty-desc">There are no files or subfolders in this location.</div>' +
+      mkdirCta
+    );
+  }
+
+  function renderPreviewHtml(prev, preferredTab) {
     if (!prev) {
       return '<div class="xpl-preview-empty">Select a file or folder to preview details</div>';
     }
-    const iconHtml = renderIcon(prev.is_dir ? "folder" : prev.kind === "image" ? "image" : prev.kind === "text" ? "doc" : "file");
+    const iconHtml = renderIcon(
+      prev.is_dir
+        ? "folder"
+        : prev.kind === "image"
+          ? "image"
+          : prev.table
+            ? "table"
+            : prev.kind === "text"
+              ? "doc"
+              : "file"
+    );
+    const dirSummary =
+      prev.dir_count != null && prev.file_count != null
+        ? prev.item_count === 0
+          ? "Empty folder"
+          : prev.dir_count + " folders, " + prev.file_count + " files"
+        : escapeHtml(prev.item_count) + " items";
+
     let body =
       '<div class="xpl-preview-hero">' +
       '<div class="xpl-preview-hero-icon">' +
@@ -640,11 +808,17 @@
       "</span>" +
       (prev.is_dir
         ? '<span class="xpl-preview-meta-key">Contents</span><span class="xpl-preview-meta-val">' +
-          escapeHtml(prev.item_count) +
-          " items</span>"
+          escapeHtml(dirSummary) +
+          "</span>"
         : '<span class="xpl-preview-meta-key">Size</span><span class="xpl-preview-meta-val">' +
           escapeHtml(prev.size || "0 B") +
           "</span>") +
+      (prev.kind === "text" && prev.line_count != null
+        ? '<span class="xpl-preview-meta-key">Lines</span><span class="xpl-preview-meta-val">' +
+          escapeHtml(prev.line_count) +
+          (prev.truncated ? "+" : "") +
+          "</span>"
+        : "") +
       '<span class="xpl-preview-meta-key">Modified</span><span class="xpl-preview-meta-val">' +
       escapeHtml(prev.modified || "-") +
       "</span></div>";
@@ -652,10 +826,65 @@
     if (prev.kind === "image" && prev.data_uri) {
       body += '<img class="xpl-preview-img" src="' + escapeHtml(prev.data_uri) + '" alt="Preview" />';
     } else if (prev.kind === "text") {
-      body += '<pre class="xpl-preview-code">' + escapeHtml(prev.text || "") + "</pre>";
-      if (prev.truncated) {
-        body += '<div style="margin-top:6px;font-size:11px;color:var(--xpl-text-muted);">Preview truncated</div>';
+      if (prev.table && Array.isArray(prev.table.headers) && prev.table.headers.length > 0) {
+        const activeTab = preferredTab === "raw" ? "raw" : "table";
+        body +=
+          '<div class="xpl-preview-toolbar">' +
+          '<div class="xpl-preview-tabs">' +
+          '<button type="button" class="xpl-preview-tab' +
+          (activeTab === "table" ? " is-active" : "") +
+          '" data-xpl-preview-tab="table">Table</button>' +
+          '<button type="button" class="xpl-preview-tab' +
+          (activeTab === "raw" ? " is-active" : "") +
+          '" data-xpl-preview-tab="raw">Raw</button>' +
+          "</div>" +
+          '<span class="xpl-preview-note">' +
+          prev.table.rows.length +
+          (prev.table.truncated_rows ? "+" : "") +
+          " rows</span>" +
+          "</div>";
+
+        if (activeTab === "table") {
+          const thHtml = prev.table.headers
+            .map(function (h) {
+              return '<th title="' + escapeHtml(h) + '">' + escapeHtml(h) + "</th>";
+            })
+            .join("");
+          const trHtml = (prev.table.rows || [])
+            .map(function (row) {
+              const cells = (row || [])
+                .map(function (cell) {
+                  return '<td title="' + escapeHtml(cell) + '">' + escapeHtml(cell) + "</td>";
+                })
+                .join("");
+              return "<tr>" + cells + "</tr>";
+            })
+            .join("");
+          body +=
+            '<div class="xpl-preview-table-wrap"><table class="xpl-preview-table"><thead><tr>' +
+            thHtml +
+            "</tr></thead><tbody>" +
+            trHtml +
+            "</tbody></table></div>";
+          if (prev.table.truncated_rows || prev.table.truncated_cols) {
+            body += '<div class="xpl-preview-note" style="margin-top:6px;">Showing preview slice</div>';
+          }
+        } else {
+          body += '<pre class="xpl-preview-code">' + escapeHtml(prev.text || "") + "</pre>";
+        }
+      } else {
+        body += '<pre class="xpl-preview-code">' + escapeHtml(prev.text || "") + "</pre>";
+        if (prev.truncated) {
+          body += '<div class="xpl-preview-note" style="margin-top:6px;">Preview truncated</div>';
+        }
       }
+    } else if (prev.kind === "binary") {
+      const msg = prev.too_large
+        ? "Image exceeds the 2 MB preview limit."
+        : prev.ext
+          ? "No preview available for ." + escapeHtml(prev.ext) + " files."
+          : "No preview available for binary files.";
+      body += '<div class="xpl-preview-notice">' + msg + "</div>";
     }
     return body;
   }

@@ -290,8 +290,15 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
 
   if (is_dir) {
     children <- tryCatch(fs::dir_ls(target$full_path, fail = FALSE), error = function(e) character(0L))
+    child_is_dir <- if (length(children) > 0L) {
+      tryCatch(fs::is_dir(children), error = function(e) rep(FALSE, length(children)))
+    } else {
+      logical(0L)
+    }
     base$kind <- "dir"
     base$item_count <- length(children)
+    base$dir_count <- sum(child_is_dir)
+    base$file_count <- sum(!child_is_dir)
     return(base)
   }
 
@@ -326,11 +333,16 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
       base$kind <- "text"
       base$text <- txt
       base$truncated <- as.numeric(info$size) > max_bytes
+      base$line_count <- if (nzchar(txt)) length(strsplit(txt, "\r?\n", perl = TRUE)[[1L]]) else 0L
+      if (ext %in% c("csv", "tsv") && nzchar(trimws(txt))) {
+        base$table <- parse_delimited_preview(txt, sep = if (ext == "tsv") "\t" else ",")
+      }
       return(base)
     }
   }
 
   base$kind <- "binary"
+  base$too_large <- ext %in% image_exts && as.numeric(info$size) > 2 * 1024 * 1024
   base
 }
 
@@ -428,4 +440,49 @@ base64_encode_raw <- function(x) {
     chars[(length(chars) - pad + 1L):length(chars)] <- "="
   }
   paste(chars, collapse = "")
+}
+
+parse_delimited_preview <- function(txt, sep = ",", max_rows = 15L, max_cols = 8L) {
+  df <- tryCatch(
+    utils::read.table(
+      text = txt,
+      sep = sep,
+      header = TRUE,
+      nrows = max_rows + 1L,
+      check.names = FALSE,
+      stringsAsFactors = FALSE,
+      comment.char = "",
+      fill = TRUE,
+      quote = "\"",
+      na.strings = character(0L)
+    ),
+    error = function(e) NULL
+  )
+  if (is.null(df) || ncol(df) == 0L) {
+    return(NULL)
+  }
+
+  truncated_rows <- nrow(df) > max_rows
+  if (truncated_rows) {
+    df <- df[seq_len(max_rows), , drop = FALSE]
+  }
+  truncated_cols <- ncol(df) > max_cols
+  if (truncated_cols) {
+    df <- df[, seq_len(max_cols), drop = FALSE]
+  }
+
+  rows <- lapply(seq_len(nrow(df)), function(i) {
+    vals <- vapply(seq_len(ncol(df)), function(j) {
+      val <- df[[j]][[i]]
+      if (length(val) == 0L || is.na(val)) "" else as.character(val)
+    }, character(1L))
+    unname(as.list(vals))
+  })
+
+  list(
+    headers = unname(as.list(as.character(names(df)))),
+    rows = rows,
+    truncated_rows = truncated_rows,
+    truncated_cols = truncated_cols
+  )
 }

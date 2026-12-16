@@ -111,6 +111,7 @@ explorer_server <- function(id,
       forward_stack = list(),
       expanded_trees = list(),
       refresh_nonce = 0L,
+      list_error = "",
       validation_msg = "",
       confirmed = NULL
     )
@@ -137,6 +138,7 @@ explorer_server <- function(id,
       state$rel_path <- resolved$rel_path
       state$full_path <- resolved$full_path
       state$selected_rels <- character(0L)
+      state$list_error <- ""
       state$validation_msg <- ""
       invisible(TRUE)
     }
@@ -180,9 +182,15 @@ explorer_server <- function(id,
     raw_items <- shiny::reactive({
       state$refresh_nonce
       tryCatch(
-        provider_list(provider, root = state$root, rel_path = state$rel_path),
+        {
+          df <- provider_list(provider, root = state$root, rel_path = state$rel_path)
+          state$list_error <- ""
+          df
+        },
         error = function(e) {
-          state$validation_msg <- conditionMessage(e)
+          msg <- conditionMessage(e)
+          state$list_error <- msg
+          state$validation_msg <- msg
           empty_entries_df()
         }
       )
@@ -292,6 +300,12 @@ explorer_server <- function(id,
       if (nm %in% names(filter_map)) {
         state$ext_filter_name <- nm
       }
+    })
+
+    shiny::observeEvent(input$xpl_clear_filters, {
+      state$search <- ""
+      state$ext_filter_name <- names(filter_map)[[1L]]
+      state$validation_msg <- ""
     })
 
     shiny::observeEvent(input$xpl_sort, {
@@ -409,6 +423,10 @@ explorer_server <- function(id,
         selected_rels = as.list(state$selected_rels),
         save_name = state$save_name,
         filename_display = compute_filename_display(mode, selected_items(), state$rel_path, state$root, state$save_name),
+        search = state$search,
+        ext_filter_name = state$ext_filter_name,
+        has_active_filter = nzchar(trimws(state$search %||% "")) || !identical(state$ext_filter_name, names(filter_map)[[1L]]),
+        list_error = state$list_error,
         validation_msg = state$validation_msg,
         tree = build_tree_payload(avail_roots, state$expanded_trees),
         preview = preview_payload

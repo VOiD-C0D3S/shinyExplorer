@@ -155,6 +155,10 @@ test_that("build_explorer_modal renders modes, toggles, themes, and custom slots
   expect_match(html_file, "File name:", fixed = TRUE)
   expect_match(html_file, ">Open</button>", fixed = TRUE)
   expect_match(html_file, 'data-xpl-action="mkdir"', fixed = TRUE)
+  expect_match(html_file, 'data-xpl-allow-mkdir="1"', fixed = TRUE)
+  expect_match(html_file, 'data-xpl-resizer="sidebar"', fixed = TRUE)
+  expect_match(html_file, 'data-xpl-resizer="preview"', fixed = TRUE)
+  expect_match(html_file, 'role="separator"', fixed = TRUE)
   expect_match(html_file, "Select a file or folder to preview details", fixed = TRUE)
   expect_match(html_file, "Allowed (*.r, *.md)", fixed = TRUE)
   expect_match(html_file, 'id="exp1-xpl_filename_input"[^>]*readonly', perl = TRUE)
@@ -177,6 +181,7 @@ test_that("build_explorer_modal renders modes, toggles, themes, and custom slots
   expect_match(html_dir, 'data-xpl-preview="closed"', fixed = TRUE)
   expect_match(html_dir, "Folder:", fixed = TRUE)
   expect_match(html_dir, ">Select Folder</button>", fixed = TRUE)
+  expect_match(html_dir, 'data-xpl-allow-mkdir="0"', fixed = TRUE)
   expect_false(grepl('data-xpl-action="mkdir"', html_dir, fixed = TRUE))
 
   custom_slots <- explorer_slots(

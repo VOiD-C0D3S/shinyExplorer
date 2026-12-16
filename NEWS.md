@@ -7,3 +7,6 @@
 * Three-tier theming (`explorer_theme()`) with `win11`, `win11_dark`, `minimal`, and `compact` presets, `--xpl-*` CSS variables, `bslib` inheritance, and custom CSS support.
 * Pluggable UI/server slots (`explorer_slots()`, `explorer_slot()`) for `toolbar`, `sidebar`, `preview`, and `footer`, plus customizable `columns` and behavior hooks (`icon_fn`, `filter_fn`, `validate_fn`).
 * Interactive demo app (`run_demo()`) and `testthat` / `shiny::testServer()` test suite.
+* Interactive drag and keyboard pane resizing between sidebar, main view, and preview pane.
+* Centered empty, filtered-empty (with clear-filters action), and directory read-error states.
+* Enhanced previews with structured CSV/TSV table view, line counts, folder/file counts, and binary/oversized image notices.

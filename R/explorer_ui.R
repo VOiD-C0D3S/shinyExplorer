@@ -183,6 +183,7 @@ build_explorer_modal <- function(ns,
     `data-xpl-mode` = mode,
     `data-xpl-view` = initial_view,
     `data-xpl-preview` = if (isTRUE(show_preview)) "open" else "closed",
+    `data-xpl-allow-mkdir` = if (isTRUE(allow_mkdir)) "1" else "0",
     tabindex = "-1",
     role = "dialog",
     `aria-modal` = "true",
@@ -333,6 +334,14 @@ build_explorer_modal <- function(ns,
           htmltools::div(class = "xpl-tree", `data-xpl-role` = "tree"),
           sidebar_custom
         ),
+        htmltools::div(
+          class = "xpl-resizer",
+          `data-xpl-resizer` = "sidebar",
+          role = "separator",
+          `aria-orientation` = "vertical",
+          `aria-label` = "Resize navigation sidebar",
+          tabindex = "0"
+        ),
         # Center File View
         htmltools::div(
           class = "xpl-main",
@@ -340,6 +349,14 @@ build_explorer_modal <- function(ns,
           htmltools::div(class = "xpl-details-header", `data-xpl-role` = "details-header"),
           htmltools::div(class = "xpl-items", `data-xpl-role` = "items", tabindex = "0"),
           htmltools::div(class = "xpl-empty-state", `data-xpl-role` = "empty-state", style = "display:none;", "This folder is empty.")
+        ),
+        htmltools::div(
+          class = "xpl-resizer",
+          `data-xpl-resizer` = "preview",
+          role = "separator",
+          `aria-orientation` = "vertical",
+          `aria-label` = "Resize preview pane",
+          tabindex = "0"
         ),
         # Right Preview Pane
         htmltools::div(
