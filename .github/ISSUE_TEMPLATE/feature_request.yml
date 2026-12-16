@@ -1,0 +1,38 @@
+name: Feature Request
+description: Suggest a new feature, preview type, theme option, or UX improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow or Shiny use case is difficult or unsupported today?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - UI / Modal Layout
+        - Server / Navigation
+        - Storage Provider / Security
+        - Theming / CSS Tokens
+        - Pluggable Slots / Hooks
+        - Previews
+        - Documentation / Demo
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the API, hook, slot, or UI behavior you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or alternative designs you considered.

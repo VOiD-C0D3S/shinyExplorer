@@ -9,7 +9,7 @@ A modern, Windows File Explorer-inspired file and directory chooser modal for **
 
 ## Features
 
-- **Windows Explorer-style UX**: Three-pane modal with a collapsible folder tree (`Locations`), clickable breadcrumbs & editable address bar, Back / Forward / Up / Refresh navigation, live folder search, **Details** (sortable columns) and **Grid** views, collapsible Preview pane, and keyboard shortcuts (`ArrowUp`/`ArrowDown`, `Enter`, `Backspace`, `Alt+Left`/`Right`/`Up`, `Ctrl+F`, `Escape`).
+- **Windows Explorer-style UX**: Three-pane modal with interactive drag/keyboard pane resizing, a collapsible folder tree (`Locations`), clickable breadcrumbs & editable address bar, Back / Forward / Up / Refresh navigation, live folder search, **Details** (sortable columns) and **Grid** views, collapsible Preview pane (with structured CSV/TSV table previews, directory counts, and clear empty/error states), and keyboard shortcuts (`ArrowUp`/`ArrowDown`, `Enter`, `Backspace`, `Alt+Left`/`Right`/`Up`, `Ctrl+F`, `Escape`).
 - **Four Picker Modes**: Single file (`"file"`), multi-file (`"files"`), directory (`"dir"`), and Save As (`"save"`), plus optional inline folder creation (`allow_mkdir = TRUE`).
 - **Three-Tier Theming**:
   - Built-in presets (`"win11"`, `"win11_dark"`, `"minimal"`, `"compact"`).
@@ -94,6 +94,13 @@ Launch the bundled multi-example Shiny app (standard file picker with custom col
 shinyExplorer::run_demo()
 ```
 
+## Documentation & Community
+
+- Full documentation & articles: <https://vatsal9195.github.io/shinyExplorer/>
+- Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Code of Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- Security policy: [SECURITY.md](SECURITY.md)
+
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE) and [LICENSE.md](LICENSE.md).
