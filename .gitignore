@@ -2,6 +2,9 @@
 .Rhistory
 .RData
 .Ruserdata
+.Renviron
+*.Rproj
+rsconnect/
 *.Rcheck/
 *.tar.gz
 docs/
@@ -9,3 +12,4 @@ Meta/
 inst/doc/
 .agents/
 GEMINI.md
+dev/
