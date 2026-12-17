@@ -1,0 +1,248 @@
+# shinyExplorer
+
+A modern, Windows File Explorer-inspired file and directory chooser
+modal for **R Shiny**, built with custom CSS variable theming, `bslib`
+integration, and pluggable UI/server slots.
+
+## Features
+
+- **Windows Explorer-style UX**: Three-pane modal with interactive
+  drag/keyboard pane resizing, a collapsible folder tree (`Locations`),
+  clickable breadcrumbs & editable address bar, Back / Forward / Up /
+  Refresh navigation, live folder search, **Details** (sortable columns)
+  and **Grid** views, collapsible Preview pane (with structured CSV/TSV
+  table previews, directory counts, and clear empty/error states), and
+  keyboard shortcuts (`ArrowUp`/`ArrowDown`, `Enter`, `Backspace`,
+  `Alt+Left`/`Right`/`Up`, `Ctrl+F`, `Escape`).
+- **Four Picker Modes**: Single file (`"file"`), multi-file (`"files"`),
+  directory (`"dir"`), and Save As (`"save"`), plus optional inline
+  folder creation (`allow_mkdir = TRUE`).
+- **Three-Tier Theming**:
+  - Built-in presets (`"win11"`, `"win11_dark"`, `"minimal"`,
+    `"compact"`).
+  - Automatic Bootstrap 5 / `bslib` CSS variable inheritance
+    (`--bs-body-bg`, `--bs-primary`, `--bs-border-color`, etc.).
+  - Scoped `--xpl-*` CSS tokens (`accent`, `tokens = list(...)`) and
+    `custom_css` overrides via
+    [`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md).
+- **Pluggable Architecture**:
+  - **UI/Server Slots**
+    ([`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md) +
+    [`explorer_slot()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slot.md)):
+    Plug custom HTML tags or full Shiny modules into `toolbar`,
+    `sidebar`, `preview`, or `footer`.
+  - **Behavior Hooks**: Customize `columns`
+    ([`explorer_columns()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_columns.md)
+    /
+    [`explorer_column()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_column.md)),
+    `icon_fn`, `filter_fn`, and `validate_fn`.
+- **Root-Jailed Security**:
+  [`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+  normalizes paths with `fs`, blocking `..` traversal, drive-prefix
+  escapes, and escaping symlinks outside configured `roots`.
+
+## Installation
+
+Install locally from the repository directory:
+
+``` r
+
+# install.packages("devtools")
+devtools::install()
+```
+
+Or from GitHub once pushed:
+
+``` r
+
+devtools::install_github("Vatsal9195/shinyExplorer")
+```
+
+## Quick Start
+
+``` r
+
+library(shiny)
+library(shinyExplorer)
+
+ui <- fluidPage(
+  titlePanel("shinyExplorer Quick Start"),
+  explorer_button("picker", "Open File...", icon = icon("folder-open")),
+  verbatimTextOutput("selected")
+)
+
+server <- function(input, output, session) {
+  picked <- explorer_server(
+    id = "picker",
+    roots = c(Home = fs::path_home()),
+    mode = "file",
+    allow_mkdir = TRUE
+  )
+
+  output$selected <- renderPrint(picked())
+}
+
+shinyApp(ui, server)
+```
+
+## Custom Themes & Pluggable Slots
+
+``` r
+
+theme <- explorer_theme(
+  preset = "win11_dark",
+  accent = "#4cc2ff",
+  tokens = list(radius = "12px"),
+  custom_css = ".xpl-titlebar { border-bottom-width: 2px; }"
+)
+
+slots <- explorer_slots(
+  sidebar = explorer_slot(
+    ui = function(id) {
+      ns <- NS(id)
+      actionButton(ns("jump_home"), "Jump to Home", class = "btn btn-sm btn-outline-info w-100")
+    },
+    server = function(id, state) {
+      moduleServer(id, function(input, output, session) {
+        observeEvent(input$jump_home, state$navigate("Home", ""))
+      })
+    }
+  )
+)
+```
+
+## Interactive Demo
+
+Launch the bundled multi-example Shiny app (standard file picker with
+custom column, dark theme with pluggable sidebar/preview slots, and Save
+As mode):
+
+``` r
+
+shinyExplorer::run_demo()
+```
+
+## Documentation & Community
+
+- Full documentation & articles:
+  <https://vatsal9195.github.io/shinyExplorer/>
+- Contributing guide:
+  [CONTRIBUTING.md](https://vatsal9195.github.io/shinyExplorer/CONTRIBUTING.md)
+- Code of Conduct:
+  [CODE_OF_CONDUCT.md](https://vatsal9195.github.io/shinyExplorer/CODE_OF_CONDUCT.md)
+- Security policy:
+  [SECURITY.md](https://vatsal9195.github.io/shinyExplorer/SECURITY.md)
+
+## License
+
+MIT — see [LICENSE](https://vatsal9195.github.io/shinyExplorer/LICENSE)
+and [LICENSE.md](https://vatsal9195.github.io/shinyExplorer/LICENSE.md).
+
+# Package index
+
+## Explorer Module & Controls
+
+Core UI triggers, server module, programmatic modal controls, and demo
+launcher.
+
+- [`explorer_button()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_button.md)
+  : Explorer Trigger Button
+
+- [`explorer_ui()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_ui.md)
+  : Explorer Asset Placeholder UI
+
+- [`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md)
+  :
+
+  Shiny Server Module for `shinyExplorer`
+
+- [`open_explorer()`](https://vatsal9195.github.io/shinyExplorer/reference/open_explorer.md)
+  [`close_explorer()`](https://vatsal9195.github.io/shinyExplorer/reference/open_explorer.md)
+  : Programmatically Open or Close an Explorer Modal
+
+- [`explorer_dependency()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_dependency.md)
+  :
+
+  HTML Dependency for `shinyExplorer`
+
+- [`run_demo()`](https://vatsal9195.github.io/shinyExplorer/reference/run_demo.md)
+  :
+
+  Launch the `shinyExplorer` Interactive Demo App
+
+## Theming
+
+Presets, bslib integration, –xpl-\* CSS tokens, and scoped custom CSS.
+
+- [`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md)
+  :
+
+  Create a Theme Configuration for `shinyExplorer`
+
+## Pluggable Slots
+
+Inject custom UI tags or Shiny modules into modal regions.
+
+- [`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md)
+  :
+
+  Configure Pluggable Modal Slots for `shinyExplorer`
+
+- [`explorer_slot()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slot.md)
+  :
+
+  Define a Pluggable UI/Server Slot for `shinyExplorer`
+
+## Columns & Behavior Hooks
+
+Customize Details-view columns, file icons, search/extension filters,
+and validation.
+
+- [`explorer_columns()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_columns.md)
+  : Configure Details-View Columns
+
+- [`explorer_column()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_column.md)
+  :
+
+  Define a Details-View Column for `shinyExplorer`
+
+- [`default_icon_fn()`](https://vatsal9195.github.io/shinyExplorer/reference/default_icon_fn.md)
+  : Default Icon Mapper Hook
+
+- [`default_filter_fn()`](https://vatsal9195.github.io/shinyExplorer/reference/default_filter_fn.md)
+  : Default Filter Hook
+
+- [`default_validate_fn()`](https://vatsal9195.github.io/shinyExplorer/reference/default_validate_fn.md)
+  : Default Selection Validation Hook
+
+## Storage Providers
+
+Root-jailed local filesystem provider and extensible S3 storage
+generics.
+
+- [`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+  [`provider_roots()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+  : Create a Root-Jailed Local Filesystem Provider
+- [`provider_resolve()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_resolve.md)
+  : Resolve and Validate a Relative Path Within a Root
+- [`provider_list()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_list.md)
+  : List Directory Contents Safely
+- [`provider_tree()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_tree.md)
+  : List Immediate Subdirectories for Navigation Tree
+- [`provider_mkdir()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_mkdir.md)
+  : Create a Subdirectory Safely Inside a Root
+- [`provider_preview()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_preview.md)
+  : Read Safe Preview Metadata and Content for an Entry
+
+# Articles
+
+### Guides
+
+- [Get Started with
+  shinyExplorer](https://vatsal9195.github.io/shinyExplorer/articles/shinyExplorer.md):
+- [Theming and Visual
+  Customization](https://vatsal9195.github.io/shinyExplorer/articles/theming.md):
+- [Pluggable Slots, Columns, and Behavior
+  Hooks](https://vatsal9195.github.io/shinyExplorer/articles/pluggable-slots-and-hooks.md):
+- [Storage Providers and Root-Jail
+  Security](https://vatsal9195.github.io/shinyExplorer/articles/providers-and-security.md):
