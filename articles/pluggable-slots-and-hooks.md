@@ -9,6 +9,11 @@ append computed columns in Details view via
 and swap icon, filter, and validation behavior through plain R hook
 functions.
 
+![Modal anatomy, pluggable slots, and behavior
+hooks](../reference/figures/explorer-anatomy.svg)
+
+Modal anatomy, pluggable slots, and behavior hooks
+
 ## Pluggable UI/Server Slots
 
 [`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md)

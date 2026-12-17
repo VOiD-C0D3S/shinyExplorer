@@ -6,6 +6,11 @@
 Styles neither leak out into your host application nor break when
 Bootstrap 3, Bootstrap 5, or `bslib` is active.
 
+![Three-tier theming architecture and built-in
+presets](../reference/figures/theming-tiers.svg)
+
+Three-tier theming architecture and built-in presets
+
 ## Tier 1: Built-in Presets
 
 [`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md)

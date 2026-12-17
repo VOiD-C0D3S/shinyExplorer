@@ -1,64 +1,124 @@
 # shinyExplorer
 
-A modern, Windows File Explorer-inspired file and directory chooser
-modal for **R Shiny**, built with custom CSS variable theming, `bslib`
-integration, and pluggable UI/server slots.
+![shinyExplorer hex logo](reference/figures/logo.svg)
 
-## Features
+A modern, Windows File Explorer-inspired modal file and directory
+chooser for **R Shiny** — with three-tier CSS theming, `bslib`
+inheritance, pluggable UI/server slots, and root-jailed filesystem
+security.
 
-- **Windows Explorer-style UX**: Three-pane modal with interactive
-  drag/keyboard pane resizing, a collapsible folder tree (`Locations`),
-  clickable breadcrumbs & editable address bar, Back / Forward / Up /
-  Refresh navigation, live folder search, **Details** (sortable columns)
-  and **Grid** views, collapsible Preview pane (with structured CSV/TSV
-  table previews, directory counts, and clear empty/error states), and
-  keyboard shortcuts (`ArrowUp`/`ArrowDown`, `Enter`, `Backspace`,
-  `Alt+Left`/`Right`/`Up`, `Ctrl+F`, `Escape`).
-- **Four Picker Modes**: Single file (`"file"`), multi-file (`"files"`),
-  directory (`"dir"`), and Save As (`"save"`), plus optional inline
-  folder creation (`allow_mkdir = TRUE`).
-- **Three-Tier Theming**:
-  - Built-in presets (`"win11"`, `"win11_dark"`, `"minimal"`,
-    `"compact"`).
-  - Automatic Bootstrap 5 / `bslib` CSS variable inheritance
-    (`--bs-body-bg`, `--bs-primary`, `--bs-border-color`, etc.).
-  - Scoped `--xpl-*` CSS tokens (`accent`, `tokens = list(...)`) and
-    `custom_css` overrides via
-    [`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md).
-- **Pluggable Architecture**:
-  - **UI/Server Slots**
-    ([`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md) +
-    [`explorer_slot()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slot.md)):
-    Plug custom HTML tags or full Shiny modules into `toolbar`,
-    `sidebar`, `preview`, or `footer`.
-  - **Behavior Hooks**: Customize `columns`
-    ([`explorer_columns()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_columns.md)
-    /
-    [`explorer_column()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_column.md)),
-    `icon_fn`, `filter_fn`, and `validate_fn`.
-- **Root-Jailed Security**:
-  [`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
-  normalizes paths with `fs`, blocking `..` traversal, drive-prefix
-  escapes, and escaping symlinks outside configured `roots`.
+4 Picker Modes 4 Built-in Presets Pluggable Slots & Hooks Root-Jailed
+Security
 
-## Installation
+[Get
+Started](https://vatsal9195.github.io/shinyExplorer/articles/shinyExplorer.md)
+[Function
+Reference](https://vatsal9195.github.io/shinyExplorer/reference/index.md)
+[Try Live Playground](#interactive-playground)
 
-Install locally from the repository directory:
+## Interactive Playground
 
-``` r
+Explore `shinyExplorer` directly in your browser — switch **themes**,
+**accent colors**, **picker modes**, **Details / Grid views**, **preview
+CSV/R/SVG files**, and inspect the live `picked()` R return value below.
 
-# install.packages("devtools")
-devtools::install()
+Theme Win11 Light Win11 Dark Minimal Compact
+
+Mode file files dir save
+
+Accent
+
+![](data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdib3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS42Ij48cGF0aCBkPSJNMi41IDUuNUExLjUgMS41IDAgMCAxIDQgNGgzLjVsMS42IDEuOEgxNkExLjUgMS41IDAgMCAxIDE3LjUgNy4zdjcuMkExLjUgMS41IDAgMCAxIDE2IDE2SDRhMS41IDEuNSAwIDAgMS0xLjUtMS41VjUuNVoiIC8+PC9zdmc+)
+
+shinyExplorer Preview
+
+Interactive Simulator
+
+Tip: double-click folders, Ctrl+Click in `files` mode
+
+Details
+
+Grid
+
+Preview
+
+←
+
+→
+
+↑
+
+Locations
+
+Name ▾
+
+Type
+
+Size
+
+Preview
+
+File name:
+
+Open
+
+Equivalent R Call
+
+```
 ```
 
-Or from GitHub once pushed:
+Confirmed Return Value — `picked()`
 
-``` r
-
-devtools::install_github("Vatsal9195/shinyExplorer")
+```
 ```
 
-## Quick Start
+
+    ## Modal Anatomy & Interactive Slot Explorer
+
+    Click any region below to inspect how `explorer_slots()` and behavior hooks plug into the modal shell.
+
+    ![Annotated modal anatomy diagram showing the seven regions of shinyExplorer](man/figures/explorer-anatomy.svg){.xpl-diagram-frame}
+
+    ```{=html}
+    <div id="xpl-slot-inspector" class="xpl-inspector-grid">
+
+**2. Toolbar Slot**  
+Next to New folder button slot
+
+**4. Sidebar Slot**  
+Below Locations folder tree slot
+
+**5. Columns & Hooks**  
+explorer_columns(), icon_fn, filter_fn hooks
+
+**6. Preview Slot**  
+Replaces right preview pane slot
+
+**7. Footer Slot & Validation**  
+Status badges & validate_fn slot + hook
+
+#### Sidebar Slot
+
+``` mb-0
+```
+
+
+    ## Three-Tier Theming & Security Architecture
+
+    `shinyExplorer` adapts automatically to `bslib::bs_theme()` or lets you switch between four built-in presets, while `local_provider()` enforces four layers of path containment on every request.
+
+    ![Three-tier theming architecture and four built-in presets](man/figures/theming-tiers.svg){.xpl-diagram-frame}
+
+    ![Root-jailed security pipeline and S3 xpl_provider generics](man/figures/security-pipeline.svg){.xpl-diagram-frame}
+
+    ## Installation & Quick Start
+
+    ```r
+    # install.packages("devtools")
+    devtools::install_github("Vatsal9195/shinyExplorer")
+
+    # Launch the bundled multi-example Shiny demo
+    shinyExplorer::run_demo()
 
 ``` r
 
@@ -84,59 +144,6 @@ server <- function(input, output, session) {
 
 shinyApp(ui, server)
 ```
-
-## Custom Themes & Pluggable Slots
-
-``` r
-
-theme <- explorer_theme(
-  preset = "win11_dark",
-  accent = "#4cc2ff",
-  tokens = list(radius = "12px"),
-  custom_css = ".xpl-titlebar { border-bottom-width: 2px; }"
-)
-
-slots <- explorer_slots(
-  sidebar = explorer_slot(
-    ui = function(id) {
-      ns <- NS(id)
-      actionButton(ns("jump_home"), "Jump to Home", class = "btn btn-sm btn-outline-info w-100")
-    },
-    server = function(id, state) {
-      moduleServer(id, function(input, output, session) {
-        observeEvent(input$jump_home, state$navigate("Home", ""))
-      })
-    }
-  )
-)
-```
-
-## Interactive Demo
-
-Launch the bundled multi-example Shiny app (standard file picker with
-custom column, dark theme with pluggable sidebar/preview slots, and Save
-As mode):
-
-``` r
-
-shinyExplorer::run_demo()
-```
-
-## Documentation & Community
-
-- Full documentation & articles:
-  <https://vatsal9195.github.io/shinyExplorer/>
-- Contributing guide:
-  [CONTRIBUTING.md](https://vatsal9195.github.io/shinyExplorer/CONTRIBUTING.md)
-- Code of Conduct:
-  [CODE_OF_CONDUCT.md](https://vatsal9195.github.io/shinyExplorer/CODE_OF_CONDUCT.md)
-- Security policy:
-  [SECURITY.md](https://vatsal9195.github.io/shinyExplorer/SECURITY.md)
-
-## License
-
-MIT — see [LICENSE](https://vatsal9195.github.io/shinyExplorer/LICENSE)
-and [LICENSE.md](https://vatsal9195.github.io/shinyExplorer/LICENSE.md).
 
 # Package index
 

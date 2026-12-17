@@ -6,6 +6,11 @@ three-pane desktop layout (navigation tree, details/grid file view, and
 preview pane) with root-jailed server filesystem access, three-tier
 theming, and pluggable UI/server slots.
 
+![Modal anatomy, pluggable slots, and behavior
+hooks](../reference/figures/explorer-anatomy.svg)
+
+Modal anatomy, pluggable slots, and behavior hooks
+
 ## Installation
 
 Install the development version from GitHub:

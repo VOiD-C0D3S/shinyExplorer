@@ -5,15 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>shinyExplorer — Windows Explorer-Style File Picker for Shiny • shinyExplorer</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <script src="lightswitch.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="shinyExplorer — Windows Explorer-Style File Picker for Shiny">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<script src="extra.js"></script><meta property="og:title" content="shinyExplorer — Windows Explorer-Style File Picker for Shiny">
 <meta name="description" content="Modern, Windows File Explorer-inspired modal file and directory chooser for Shiny with CSS variable theming, bslib inheritance, and pluggable UI/server slots.
 ">
 <meta property="og:description" content="Modern, Windows File Explorer-inspired modal file and directory chooser for Shiny with CSS variable theming, bslib inheritance, and pluggable UI/server slots.
 ">
+<meta property="og:image" content="https://vatsal9195.github.io/shinyExplorer/logo.svg">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -66,55 +73,191 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="shinyexplorer">shinyExplorer<a class="anchor" aria-label="anchor" href="#shinyexplorer"></a>
-</h1></div>
-<!-- badges: start -->
+  <main id="main" class="col-md-9"><div class="xpl-hero-card">
+<img src="reference/figures/logo.svg" alt="shinyExplorer hex logo" class="xpl-hero-logo"><div class="xpl-hero-copy">
+<div class="page-header">
+<img src="logo.svg" class="logo" alt=""><h1>
+shinyExplorer
+</h1>
+</div>
+<p class="xpl-hero-lead">
+A modern, Windows File Explorer-inspired modal file and directory chooser for <strong>R Shiny</strong> — with three-tier CSS theming, <code>bslib</code> inheritance, pluggable UI/server slots, and root-jailed filesystem security.
+</p>
+<div class="xpl-hero-pills">
+<p><span class="xpl-pill">4 Picker Modes</span> <span class="xpl-pill">4 Built-in Presets</span> <span class="xpl-pill">Pluggable Slots &amp; Hooks</span> <span class="xpl-pill">Root-Jailed Security</span></p>
+</div>
+<p class="mb-0">
+<a class="btn btn-primary btn-sm me-2" href="articles/shinyExplorer.html">Get Started</a> <a class="btn btn-outline-primary btn-sm me-2" href="reference/index.html">Function Reference</a> <a class="btn btn-outline-secondary btn-sm" href="#interactive-playground">Try Live Playground</a>
+</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="interactive-playground">Interactive Playground<a class="anchor" aria-label="anchor" href="#interactive-playground"></a>
+</h2>
+<p>Explore <code>shinyExplorer</code> directly in your browser — switch <strong>themes</strong>, <strong>accent colors</strong>, <strong>picker modes</strong>, <strong>Details / Grid views</strong>, <strong>preview CSV/R/SVG files</strong>, and inspect the live <code>picked()</code> R return value below.</p>
+<div id="xpl-playground" class="xpl-pg-wrap">
+<div class="xpl-pg-controls">
+<div class="xpl-pg-group">
+<p><span class="xpl-pg-label">Theme</span> <button type="button" class="xpl-pg-chip is-active" data-pg-preset="win11">Win11 Light</button> <button type="button" class="xpl-pg-chip" data-pg-preset="win11_dark">Win11 Dark</button> <button type="button" class="xpl-pg-chip" data-pg-preset="minimal">Minimal</button> <button type="button" class="xpl-pg-chip" data-pg-preset="compact">Compact</button></p>
+</div>
+<div class="xpl-pg-group">
+<p><span class="xpl-pg-label">Mode</span> <button type="button" class="xpl-pg-chip is-active" data-pg-mode="file">file</button> <button type="button" class="xpl-pg-chip" data-pg-mode="files">files</button> <button type="button" class="xpl-pg-chip" data-pg-mode="dir">dir</button> <button type="button" class="xpl-pg-chip" data-pg-mode="save">save</button></p>
+</div>
+<div class="xpl-pg-group">
+<p><span class="xpl-pg-label">Accent</span> <button type="button" class="xpl-pg-swatch is-active" data-pg-accent="#0067c0" style="background:#0067c0" title="Windows Blue (#0067c0)" aria-label="Windows Blue"></button> <button type="button" class="xpl-pg-swatch" data-pg-accent="#4cc2ff" style="background:#4cc2ff" title="Cyan (#4cc2ff)" aria-label="Cyan"></button> <button type="button" class="xpl-pg-swatch" data-pg-accent="#7c3aed" style="background:#7c3aed" title="Violet (#7c3aed)" aria-label="Violet"></button> <button type="button" class="xpl-pg-swatch" data-pg-accent="#059669" style="background:#059669" title="Emerald (#059669)" aria-label="Emerald"></button> <button type="button" class="xpl-pg-swatch" data-pg-accent="#e11d48" style="background:#e11d48" title="Rose (#e11d48)" aria-label="Rose"></button></p>
+</div>
+</div>
+<div class="xpl-pg-stage">
+<div class="xpl-sim-modal" data-xpl-sim-modal="" data-xpl-preset="win11">
+<div class="xpl-sim-titlebar">
+<div class="xpl-sim-title-left">
+<svg width="16" height="16" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.5l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5V5.5Z"></path></svg><p><span>shinyExplorer Preview</span></p>
+</div>
+<p><span style="font-size:0.78em;color:var(--xpl-text-muted)">Interactive Simulator</span></p>
+</div>
+<div class="xpl-sim-toolbar">
+<div class="xpl-pg-group">
+<p><span style="font-size:0.82em;color:var(--xpl-text-muted)">Tip: double-click folders, Ctrl+Click in <code>files</code> mode</span></p>
+</div>
+<div class="xpl-pg-group">
+<button type="button" class="xpl-sim-btn is-active" data-xpl-sim-view="details">
+Details
+</button>
+<button type="button" class="xpl-sim-btn" data-xpl-sim-view="grid">
+Grid
+</button>
+<button type="button" class="xpl-sim-btn is-active" data-xpl-sim-toggle-preview>
+Preview
+</button>
+</div>
+</div>
+<div class="xpl-sim-navstrip">
+<button type="button" class="xpl-sim-btn" data-xpl-sim-nav="back" title="Back">
+←
+</button>
+<button type="button" class="xpl-sim-btn" data-xpl-sim-nav="forward" title="Forward">
+→
+</button>
+<button type="button" class="xpl-sim-btn" data-xpl-sim-nav="up" title="Up">
+↑
+</button>
+<div class="xpl-sim-breadcrumbs" data-xpl-sim-crumbs="">
 
-<p>A modern, Windows File Explorer-inspired file and directory chooser modal for <strong>R Shiny</strong>, built with custom CSS variable theming, <code>bslib</code> integration, and pluggable UI/server slots.</p>
-<div class="section level2">
-<h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a>
-</h2>
-<ul>
-<li>
-<strong>Windows Explorer-style UX</strong>: Three-pane modal with interactive drag/keyboard pane resizing, a collapsible folder tree (<code>Locations</code>), clickable breadcrumbs &amp; editable address bar, Back / Forward / Up / Refresh navigation, live folder search, <strong>Details</strong> (sortable columns) and <strong>Grid</strong> views, collapsible Preview pane (with structured CSV/TSV table previews, directory counts, and clear empty/error states), and keyboard shortcuts (<code>ArrowUp</code>/<code>ArrowDown</code>, <code>Enter</code>, <code>Backspace</code>, <code>Alt+Left</code>/<code>Right</code>/<code>Up</code>, <code>Ctrl+F</code>, <code>Escape</code>).</li>
-<li>
-<strong>Four Picker Modes</strong>: Single file (<code>"file"</code>), multi-file (<code>"files"</code>), directory (<code>"dir"</code>), and Save As (<code>"save"</code>), plus optional inline folder creation (<code>allow_mkdir = TRUE</code>).</li>
-<li>
-<strong>Three-Tier Theming</strong>:
-<ul>
-<li>Built-in presets (<code>"win11"</code>, <code>"win11_dark"</code>, <code>"minimal"</code>, <code>"compact"</code>).</li>
-<li>Automatic Bootstrap 5 / <code>bslib</code> CSS variable inheritance (<code>--bs-body-bg</code>, <code>--bs-primary</code>, <code>--bs-border-color</code>, etc.).</li>
-<li>Scoped <code>--xpl-*</code> CSS tokens (<code>accent</code>, <code>tokens = list(...)</code>) and <code>custom_css</code> overrides via <code><a href="reference/explorer_theme.html">explorer_theme()</a></code>.</li>
-</ul>
-</li>
-<li>
-<strong>Pluggable Architecture</strong>:
-<ul>
-<li>
-<strong>UI/Server Slots</strong> (<code><a href="reference/explorer_slots.html">explorer_slots()</a></code> + <code><a href="reference/explorer_slot.html">explorer_slot()</a></code>): Plug custom HTML tags or full Shiny modules into <code>toolbar</code>, <code>sidebar</code>, <code>preview</code>, or <code>footer</code>.</li>
-<li>
-<strong>Behavior Hooks</strong>: Customize <code>columns</code> (<code><a href="reference/explorer_columns.html">explorer_columns()</a></code> / <code><a href="reference/explorer_column.html">explorer_column()</a></code>), <code>icon_fn</code>, <code>filter_fn</code>, and <code>validate_fn</code>.</li>
-</ul>
-</li>
-<li>
-<strong>Root-Jailed Security</strong>: <code><a href="reference/local_provider.html">local_provider()</a></code> normalizes paths with <code>fs</code>, blocking <code>..</code> traversal, drive-prefix escapes, and escaping symlinks outside configured <code>roots</code>.</li>
-</ul>
 </div>
-<div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
-</h2>
-<p>Install locally from the repository directory:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Or from GitHub once pushed:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Vatsal9195/shinyExplorer"</span><span class="op">)</span></span></code></pre></div>
+<p><input type="search" class="xpl-sim-search" data-xpl-sim-search placeholder="Search folder..." aria-label="Search folder"></p>
 </div>
-<div class="section level2">
-<h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
-</h2>
+<div class="xpl-sim-body" data-xpl-sim-body="">
+<div class="xpl-sim-sidebar">
+<div class="xpl-sim-sec-label">
+Locations
+</div>
+<div data-xpl-sim-tree="">
+
+</div>
+</div>
+<div class="xpl-sim-main">
+<div class="xpl-sim-details-hdr" data-xpl-sim-hdr="">
+<button type="button" class="xpl-sim-hdr-btn" data-sort="name">
+Name ▾
+</button>
+<button type="button" class="xpl-sim-hdr-btn" data-sort="type">
+Type
+</button>
+<button type="button" class="xpl-sim-hdr-btn" data-sort="size">
+Size
+</button>
+</div>
+<div class="xpl-sim-items" data-xpl-sim-items="">
+
+</div>
+</div>
+<div class="xpl-sim-preview">
+<div class="xpl-sim-sec-label">
+Preview
+</div>
+<div data-xpl-sim-preview-body="">
+
+</div>
+</div>
+</div>
+<div class="xpl-sim-footer">
+<div class="xpl-sim-footer-top">
+<p><span data-xpl-sim-filelabel="" style="font-weight:600;font-size:0.9em;">File name:</span> <input type="text" class="xpl-sim-filename-input" data-xpl-sim-filename aria-label="Selected file name"></p>
+</div>
+<div class="xpl-sim-footer-bottom">
+<span data-xpl-sim-status="" style="font-size:0.86em;color:var(--xpl-text-muted)"></span>
+<div class="xpl-pg-group">
+<button type="button" class="xpl-sim-primary" data-xpl-sim-confirm>
+Open
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="xpl-pg-outputs">
+<div class="xpl-pg-out-pane">
+<span class="xpl-pg-label">Equivalent R Call</span>
+<pre><code data-xpl-sim-rcode></code></pre>
+</div>
+<div class="xpl-pg-out-pane">
+<span class="xpl-pg-label">Confirmed Return Value — <code>picked()</code></span>
+<pre><code data-xpl-sim-rout></code></pre>
+</div>
+</div>
+</div>
+<pre><code>
+## Modal Anatomy &amp; Interactive Slot Explorer
+
+Click any region below to inspect how `explorer_slots()` and behavior hooks plug into the modal shell.
+
+![Annotated modal anatomy diagram showing the seven regions of shinyExplorer](man/figures/explorer-anatomy.svg){.xpl-diagram-frame}
+
+```{=html}
+&lt;div id="xpl-slot-inspector" class="xpl-inspector-grid"&gt;</code></pre>
+<div class="xpl-hotspot-list">
+<button type="button" class="xpl-hotspot-btn" data-xpl-hotspot="toolbar">
+<span><strong>2. Toolbar Slot</strong><br><small>Next to New folder button</small></span> <span class="xpl-hotspot-tag">slot</span>
+</button>
+<button type="button" class="xpl-hotspot-btn is-active" data-xpl-hotspot="sidebar">
+<span><strong>4. Sidebar Slot</strong><br><small>Below Locations folder tree</small></span> <span class="xpl-hotspot-tag">slot</span>
+</button>
+<button type="button" class="xpl-hotspot-btn" data-xpl-hotspot="columns">
+<span><strong>5. Columns &amp; Hooks</strong><br><small>explorer_columns(), icon_fn, filter_fn</small></span> <span class="xpl-hotspot-tag">hooks</span>
+</button>
+<button type="button" class="xpl-hotspot-btn" data-xpl-hotspot="preview">
+<span><strong>6. Preview Slot</strong><br><small>Replaces right preview pane</small></span> <span class="xpl-hotspot-tag">slot</span>
+</button>
+<button type="button" class="xpl-hotspot-btn" data-xpl-hotspot="footer">
+<span><strong>7. Footer Slot &amp; Validation</strong><br><small>Status badges &amp; validate_fn</small></span> <span class="xpl-hotspot-tag">slot + hook</span>
+</button>
+</div>
+<div class="xpl-inspector-detail">
+<h4 data-xpl-insp-title>
+Sidebar Slot
+</h4>
+<p data-xpl-insp-desc class="text-muted mb-2">
+</p>
+<pre class="mb-0"><code data-xpl-insp-code></code></pre>
+</div>
+</div>
+<pre><code>
+## Three-Tier Theming &amp; Security Architecture
+
+`shinyExplorer` adapts automatically to `bslib::bs_theme()` or lets you switch between four built-in presets, while `local_provider()` enforces four layers of path containment on every request.
+
+![Three-tier theming architecture and four built-in presets](man/figures/theming-tiers.svg){.xpl-diagram-frame}
+
+![Root-jailed security pipeline and S3 xpl_provider generics](man/figures/security-pipeline.svg){.xpl-diagram-frame}
+
+## Installation &amp; Quick Start
+
+```r
+# install.packages("devtools")
+devtools::install_github("Vatsal9195/shinyExplorer")
+
+# Launch the bundled multi-example Shiny demo
+shinyExplorer::run_demo()</code></pre>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vatsal9195.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
@@ -137,59 +280,7 @@
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="custom-themes--pluggable-slots">Custom Themes &amp; Pluggable Slots<a class="anchor" aria-label="anchor" href="#custom-themes--pluggable-slots"></a>
-</h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/explorer_theme.html">explorer_theme</a></span><span class="op">(</span></span>
-<span>  preset <span class="op">=</span> <span class="st">"win11_dark"</span>,</span>
-<span>  accent <span class="op">=</span> <span class="st">"#4cc2ff"</span>,</span>
-<span>  tokens <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="st">"12px"</span><span class="op">)</span>,</span>
-<span>  custom_css <span class="op">=</span> <span class="st">".xpl-titlebar { border-bottom-width: 2px; }"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">slots</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/explorer_slots.html">explorer_slots</a></span><span class="op">(</span></span>
-<span>  sidebar <span class="op">=</span> <span class="fu"><a href="reference/explorer_slot.html">explorer_slot</a></span><span class="op">(</span></span>
-<span>    ui <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="va">ns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">NS</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton</a></span><span class="op">(</span><span class="fu">ns</span><span class="op">(</span><span class="st">"jump_home"</span><span class="op">)</span>, <span class="st">"Jump to Home"</span>, class <span class="op">=</span> <span class="st">"btn btn-sm btn-outline-info w-100"</span><span class="op">)</span></span>
-<span>    <span class="op">}</span>,</span>
-<span>    server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">id</span>, <span class="va">state</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/moduleServer.html" class="external-link">moduleServer</a></span><span class="op">(</span><span class="va">id</span>, <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
-<span>        <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/observeEvent.html" class="external-link">observeEvent</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">jump_home</span>, <span class="va">state</span><span class="op">$</span><span class="fu">navigate</span><span class="op">(</span><span class="st">"Home"</span>, <span class="st">""</span><span class="op">)</span><span class="op">)</span></span>
-<span>      <span class="op">}</span><span class="op">)</span></span>
-<span>    <span class="op">}</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="interactive-demo">Interactive Demo<a class="anchor" aria-label="anchor" href="#interactive-demo"></a>
-</h2>
-<p>Launch the bundled multi-example Shiny app (standard file picker with custom column, dark theme with pluggable sidebar/preview slots, and Save As mode):</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">shinyExplorer</span><span class="fu">::</span><span class="fu"><a href="reference/run_demo.html">run_demo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="documentation--community">Documentation &amp; Community<a class="anchor" aria-label="anchor" href="#documentation--community"></a>
-</h2>
-<ul>
-<li>Full documentation &amp; articles: <a href="https://vatsal9195.github.io/shinyExplorer/" class="uri">https://vatsal9195.github.io/shinyExplorer/</a>
-</li>
-<li>Contributing guide: <a href="CONTRIBUTING.html">CONTRIBUTING.md</a>
-</li>
-<li>Code of Conduct: <a href="CODE_OF_CONDUCT.html">CODE_OF_CONDUCT.md</a>
-</li>
-<li>Security policy: <a href="SECURITY.html">SECURITY.md</a>
-</li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
-</h2>
-<p>MIT — see <a href="LICENSE">LICENSE</a> and <a href="LICENSE.html">LICENSE.md</a>.</p>
-</div>
-</div>
+
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
@@ -228,13 +319,7 @@
 </ul>
 </div>
 
-<div class="dev-status">
-<h2 data-toc-skip>Dev status</h2>
-<ul class="list-unstyled">
-<li><a href="https://github.com/Vatsal9195/shinyExplorer/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Vatsal9195/shinyExplorer/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://github.com/Vatsal9195/shinyExplorer/actions/workflows/test-coverage.yaml" class="external-link"><img src="https://github.com/Vatsal9195/shinyExplorer/actions/workflows/test-coverage.yaml/badge.svg" alt="test-coverage"></a></li>
-</ul>
-</div>
+
 
   </aside>
 </div>

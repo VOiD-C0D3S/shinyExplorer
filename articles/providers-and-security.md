@@ -7,6 +7,11 @@ functions directly inside
 This design enforces strict path containment for local disks while
 allowing custom remote or virtual storage backends.
 
+![Root-jailed security pipeline and S3 xpl_provider
+generics](../reference/figures/security-pipeline.svg)
+
+Root-jailed security pipeline and S3 xpl_provider generics
+
 ## Root-Jailed Security in `local_provider()`
 
 Because browser clients can modify JavaScript state or send crafted
