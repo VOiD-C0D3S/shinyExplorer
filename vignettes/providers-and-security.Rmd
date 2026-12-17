@@ -19,6 +19,8 @@ interface rather than calling `fs` or base R file functions directly inside
 `explorer_server()`. This design enforces strict path containment for local
 disks while allowing custom remote or virtual storage backends.
 
+![Root-jailed security pipeline and S3 xpl_provider generics](../man/figures/security-pipeline.svg)
+
 ## Root-Jailed Security in `local_provider()`
 
 Because browser clients can modify JavaScript state or send crafted inputs over

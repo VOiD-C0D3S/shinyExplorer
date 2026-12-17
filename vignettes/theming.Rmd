@@ -19,6 +19,8 @@ and uses a three-tier theming system powered by `explorer_theme()`. Styles
 neither leak out into your host application nor break when Bootstrap 3,
 Bootstrap 5, or `bslib` is active.
 
+![Three-tier theming architecture and built-in presets](../man/figures/theming-tiers.svg)
+
 ## Tier 1: Built-in Presets
 
 `explorer_theme()` ships with four ready-to-use visual presets:
