@@ -8,8 +8,8 @@ rsconnect/
 *.Rcheck/
 *.tar.gz
 docs/
+dev/
 Meta/
 inst/doc/
 .agents/
 GEMINI.md
-dev/
