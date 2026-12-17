@@ -19,6 +19,8 @@ chooser for Shiny applications. It combines a familiar three-pane desktop layout
 (navigation tree, details/grid file view, and preview pane) with root-jailed
 server filesystem access, three-tier theming, and pluggable UI/server slots.
 
+![Modal anatomy, pluggable slots, and behavior hooks](../man/figures/explorer-anatomy.svg)
+
 ## Installation
 
 Install the development version from GitHub:

@@ -20,6 +20,8 @@ You can inject custom UI or full Shiny modules into four modal regions via
 `explorer_columns()`, and swap icon, filter, and validation behavior through
 plain R hook functions.
 
+![Modal anatomy, pluggable slots, and behavior hooks](../man/figures/explorer-anatomy.svg)
+
 ## Pluggable UI/Server Slots
 
 `explorer_slots()` accepts up to four slots corresponding to regions of the

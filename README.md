@@ -1,4 +1,4 @@
-# shinyExplorer
+# shinyExplorer <img src="man/figures/logo.png" align="right" height="139" alt="shinyExplorer logo" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/Vatsal9195/shinyExplorer/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Vatsal9195/shinyExplorer/actions/workflows/R-CMD-check.yaml)
@@ -6,6 +6,8 @@
 <!-- badges: end -->
 
 A modern, Windows File Explorer-inspired file and directory chooser modal for **R Shiny**, built with custom CSS variable theming, `bslib` integration, and pluggable UI/server slots.
+
+![Modal anatomy, pluggable slots, and behavior hooks](man/figures/explorer-anatomy.svg)
 
 ## Features
 
