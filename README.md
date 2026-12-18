@@ -1,8 +1,8 @@
 # shinyExplorer <img src="man/figures/logo.png" align="right" height="139" alt="shinyExplorer logo" />
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/Vatsal9195/shinyExplorer/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Vatsal9195/shinyExplorer/actions/workflows/R-CMD-check.yaml)
-[![test-coverage](https://github.com/Vatsal9195/shinyExplorer/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/Vatsal9195/shinyExplorer/actions/workflows/test-coverage.yaml)
+[![R-CMD-check](https://github.com/voidlogiclabs/shinyExplorer/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/voidlogiclabs/shinyExplorer/actions/workflows/R-CMD-check.yaml)
+[![test-coverage](https://github.com/voidlogiclabs/shinyExplorer/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/voidlogiclabs/shinyExplorer/actions/workflows/test-coverage.yaml)
 <!-- badges: end -->
 
 A modern, Windows File Explorer-inspired file and directory chooser modal for **R Shiny**, built with custom CSS variable theming, `bslib` integration, and pluggable UI/server slots.
@@ -34,7 +34,7 @@ devtools::install()
 Or from GitHub once pushed:
 
 ```r
-devtools::install_github("Vatsal9195/shinyExplorer")
+devtools::install_github("voidlogiclabs/shinyExplorer")
 ```
 
 ## Quick Start
@@ -98,7 +98,7 @@ shinyExplorer::run_demo()
 
 ## Documentation & Community
 
-- Full documentation & articles: <https://vatsal9195.github.io/shinyExplorer/>
+- Full documentation & articles: <https://voidlogiclabs.github.io/shinyExplorer/>
 - Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Code of Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - Security policy: [SECURITY.md](SECURITY.md)

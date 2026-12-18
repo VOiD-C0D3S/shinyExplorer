@@ -179,7 +179,7 @@ Click any region below to inspect how `explorer_slots()` and behavior hooks plug
 
 ```r
 # install.packages("devtools")
-devtools::install_github("Vatsal9195/shinyExplorer")
+devtools::install_github("voidlogiclabs/shinyExplorer")
 
 # Launch the bundled multi-example Shiny demo
 shinyExplorer::run_demo()

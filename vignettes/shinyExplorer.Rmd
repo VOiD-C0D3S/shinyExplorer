@@ -27,7 +27,7 @@ Install the development version from GitHub:
 
 ```{r eval = FALSE}
 # install.packages("devtools")
-devtools::install_github("Vatsal9195/shinyExplorer")
+devtools::install_github("voidlogiclabs/shinyExplorer")
 ```
 
 To try the bundled multi-example Shiny app immediately:

@@ -16,7 +16,7 @@ Security fixes are applied to the latest release on `main` and active developmen
 Instead, report them privately using one of the following channels:
 
 1. **GitHub Security Advisories** (preferred):
-   Open a private draft advisory at <https://github.com/Vatsal9195/shinyExplorer/security/advisories/new>.
+   Open a private draft advisory at <https://github.com/voidlogiclabs/shinyExplorer/security/advisories/new>.
 2. **Email**:
    Send details to **vtslgarg77@gmail.com** with `[shinyExplorer Security]` in the subject line.
 
