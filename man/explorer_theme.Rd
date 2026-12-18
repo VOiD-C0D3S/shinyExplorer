@@ -5,7 +5,7 @@
 \title{Create a Theme Configuration for \code{shinyExplorer}}
 \usage{
 explorer_theme(
-  preset = c("win11", "win11_dark", "minimal", "compact"),
+  preset = c("windows", "windows_dark", "minimal", "compact"),
   accent = NULL,
   tokens = list(),
   custom_css = NULL,
@@ -13,7 +13,7 @@ explorer_theme(
 )
 }
 \arguments{
-\item{preset}{One of \code{"win11"}, \code{"win11_dark"}, \code{"minimal"},
+\item{preset}{One of \code{"windows"}, \code{"windows_dark"}, \code{"minimal"},
 or \code{"compact"}.}
 
 \item{accent}{Optional primary accent hex/CSS color (e.g. \code{"#0067C0"}).}

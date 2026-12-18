@@ -132,7 +132,7 @@ test_that("build_explorer_modal renders modes, toggles, themes, and custom slots
     ns = ns,
     title = "Choose File",
     mode = "file",
-    theme = explorer_theme("win11"),
+    theme = explorer_theme("windows"),
     slots = explorer_slots(),
     columns = explorer_columns(),
     filetypes = c("R", "md"),
@@ -197,7 +197,7 @@ test_that("build_explorer_modal renders modes, toggles, themes, and custom slots
     ns = ns,
     title = "Save Report",
     mode = "save",
-    theme = explorer_theme("win11_dark", custom_css = ".xpl-modal { opacity: 0.99; }"),
+    theme = explorer_theme("windows_dark", custom_css = ".xpl-modal { opacity: 0.99; }"),
     slots = custom_slots,
     columns = explorer_columns(),
     filetypes = list("CSV" = "csv"),
@@ -207,7 +207,7 @@ test_that("build_explorer_modal renders modes, toggles, themes, and custom slots
   )
   html_save <- htmltools::renderTags(modal_save)$html
   expect_match(html_save, 'data-xpl-mode="save"', fixed = TRUE)
-  expect_match(html_save, 'data-xpl-preset="win11_dark"', fixed = TRUE)
+  expect_match(html_save, 'data-xpl-preset="windows_dark"', fixed = TRUE)
   expect_match(html_save, ">Save</button>", fixed = TRUE)
   expect_match(html_save, 'placeholder="Enter file name..."', fixed = TRUE)
   expect_false(grepl('id="exp1-xpl_filename_input"[^>]*readonly', html_save, perl = TRUE))

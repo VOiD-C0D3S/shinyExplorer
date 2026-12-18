@@ -1,8 +1,8 @@
-/* shinyExplorer — Windows 11 File Explorer-inspired modal styling
+/* shinyExplorer — Windows File Explorer-inspired modal styling
    Three-tier theming:
    1) Scoped --xpl-* CSS custom properties on .xpl-modal
    2) Automatic fallback / inheritance from Bootstrap 5 (--bs-*) when present
-   3) Built-in presets via [data-xpl-preset="win11|win11_dark|minimal|compact"] */
+   3) Built-in presets via [data-xpl-preset="windows|windows_dark|minimal|compact"] */
 
 .xpl-overlay {
   position: fixed;
@@ -29,7 +29,7 @@
 }
 
 .xpl-modal {
-  /* Default win11 light tokens (inherits --bs-* if defined) */
+  /* Default windows light tokens (inherits --bs-* if defined) */
   --xpl-font: var(--bs-body-font-family, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif);
   --xpl-bg: var(--bs-body-bg, #ffffff);
   --xpl-surface: var(--bs-tertiary-bg, #f6f8fb);
@@ -74,7 +74,7 @@
 }
 
 /* Built-in Theme Presets */
-.xpl-modal[data-xpl-preset="win11_dark"] {
+.xpl-modal[data-xpl-preset="windows_dark"] {
   --xpl-bg: #1e1f24;
   --xpl-surface: #25272d;
   --xpl-surface-alt: #2b2d35;

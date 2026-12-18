@@ -28,7 +28,7 @@ ui <- page_fluid(
       tags$div(
         class = "col-md-4",
         card(
-          card_header("1. Standard File Picker (Win11 Light + Custom Column)"),
+          card_header("1. Standard File Picker (Windows Light + Custom Column)"),
           card_body(
             explorer_button("pick_file", "Open File...", icon = icon("folder-open"), class = "btn-primary"),
             tags$hr(),
@@ -123,7 +123,7 @@ server <- function(input, output, session) {
     roots = demo_roots,
     mode = "files",
     view = "grid",
-    theme = explorer_theme(preset = "win11_dark"),
+    theme = explorer_theme(preset = "windows_dark"),
     slots = custom_slots
   )
 

@@ -1,13 +1,13 @@
 test_that("explorer_theme normalizes presets, accent, tokens, and custom CSS", {
   th <- explorer_theme(
-    preset = "win11_dark",
+    preset = "windows_dark",
     accent = "#ff5500",
     tokens = list(radius = "12px", `--xpl-bg` = "#101010"),
     custom_css = ".xpl-modal { border-width: 2px; }",
     class = "my-custom-modal"
   )
   expect_s3_class(th, "xpl_theme")
-  expect_equal(th$preset, "win11_dark")
+  expect_equal(th$preset, "windows_dark")
   expect_equal(th$tokens[["--xpl-accent"]], "#ff5500")
   expect_equal(th$tokens[["--xpl-radius"]], "12px")
   expect_equal(th$tokens[["--xpl-bg"]], "#101010")

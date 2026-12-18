@@ -88,30 +88,136 @@ named list:
 - **`"file"`**: Select a single existing file (double-clicking a file confirms immediately).
 - **`"files"`**: Multi-select files using `Ctrl+Click` or `Shift+Click`.
 - **`"dir"`**: Choose an existing folder (or confirm with no item selected to pick the current folder).
-- **`"save"`**: Enter or pick a filename in the editable footer input; `validate_fn` checks for invalid filename characters and `build_confirmed_result()` reports `exists = TRUE/FALSE`.
+- **`"save"`**: Enter or pick a filename in the editable footer input; `validate_fn` checks for invalid filename characters and reports `exists = TRUE/FALSE`.
+
+### Multi-File Selection (`"files"`) and Grid View
 
 ```{r eval = FALSE}
-save_target <- explorer_server(
-  id = "save_report",
-  roots = c(Reports = tempdir()),
-  mode = "save",
-  default_filename = "summary.csv",
-  filetypes = list("CSV files" = "csv", "All files" = "*"),
-  allow_mkdir = TRUE
+ui <- fluidPage(
+  explorer_button("multi", "Select CSV Files..."),
+  tableOutput("summary")
+)
+
+server <- function(input, output, session) {
+  picked <- explorer_server(
+    id = "multi",
+    roots = c(Data = tempdir()),
+    mode = "files",
+    view = "grid",
+    filetypes = c("csv", "tsv")
+  )
+
+  output$summary <- renderTable({
+    res <- picked()
+    req(res)
+    data.frame(
+      file = res$names,
+      rel_path = res$rel_paths,
+      bytes = file.info(res$paths)$size
+    )
+  })
+}
+```
+
+### Directory Selection (`"dir"`)
+
+In `"dir"` mode, users can click a folder and press **Select Folder**, or confirm
+with nothing selected to choose the currently open directory:
+
+```{r eval = FALSE}
+ui <- fluidPage(
+  explorer_button("folder", "Choose Output Folder..."),
+  verbatimTextOutput("folder_contents")
+)
+
+server <- function(input, output, session) {
+  picked <- explorer_server(
+    id = "folder",
+    roots = c(Workspace = tempdir()),
+    mode = "dir",
+    title = "Select Output Directory",
+    allow_mkdir = TRUE,
+    show_preview = FALSE
+  )
+
+  output$folder_contents <- renderPrint({
+    res <- picked()
+    req(res)
+    list(selected = res$paths, files = list.files(res$paths))
+  })
+}
+```
+
+### Save As (`"save"`) with Overwrite Check
+
+```{r eval = FALSE}
+ui <- fluidPage(
+  explorer_button("save_btn", "Export Report..."),
+  textOutput("save_status")
+)
+
+server <- function(input, output, session) {
+  save_target <- explorer_server(
+    id = "save_btn",
+    roots = c(Reports = tempdir()),
+    mode = "save",
+    default_filename = "summary.csv",
+    filetypes = list("CSV files" = "csv", "All files" = "*"),
+    allow_mkdir = TRUE
+  )
+
+  status_msg <- reactiveVal("No export yet.")
+
+  observeEvent(save_target(), {
+    res <- save_target()
+    req(res)
+    if (isTRUE(res$exists)) {
+      showNotification(paste("Overwriting", res$names), type = "warning")
+    }
+    utils::write.csv(head(mtcars), res$paths, row.names = FALSE)
+    status_msg(paste("Saved to:", res$paths))
+  })
+
+  output$save_status <- renderText(status_msg())
+}
+```
+
+## Multiple Roots, Initial Location, and Modal Options
+
+Provide multiple named directories in `roots`, start inside a specific
+subfolder using `default_root` and `default_path`, and toggle dotfiles with
+`show_hidden`:
+
+```{r eval = FALSE}
+picked <- explorer_server(
+  id = "project_browser",
+  roots = c(Project = getwd(), Temp = tempdir()),
+  default_root = "Project",
+  default_path = "R",
+  title = "Browse R Sources",
+  view = "details",
+  show_preview = TRUE,
+  show_hidden = FALSE
 )
 ```
 
+You can also mount multiple independent `explorer_button()` / `explorer_server()`
+pairs with distinct `id`s on the same page (see `shinyExplorer::run_demo()` for a
+three-picker `bslib` dashboard example).
+
 ## Programmatic Open and Close
 
-If you want to launch the modal from custom server logic (for example, a row
-button, menu item, or observer) instead of `explorer_button()`, mount the assets
-with `explorer_ui()` and call `open_explorer()` / `close_explorer()` on the
-reactive returned by `explorer_server()`:
+If you want to launch or dismiss the modal from custom server logic (for
+example, a row button, menu item, or background timer) instead of
+`explorer_button()`, mount the assets with `explorer_ui()` and call
+`open_explorer()` / `close_explorer()` on the reactive returned by
+`explorer_server()`:
 
 ```{r eval = FALSE}
 ui <- fluidPage(
   explorer_ui("picker"),
-  actionButton("launch", "Choose Dataset")
+  actionButton("launch", "Choose Dataset"),
+  actionButton("dismiss", "Force Close")
 )
 
 server <- function(input, output, session) {
@@ -119,6 +225,10 @@ server <- function(input, output, session) {
 
   observeEvent(input$launch, {
     open_explorer(picked)
+  })
+
+  observeEvent(input$dismiss, {
+    close_explorer(picked)
   })
 }
 ```

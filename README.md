@@ -14,7 +14,7 @@ A modern, Windows File Explorer-inspired file and directory chooser modal for **
 - **Windows Explorer-style UX**: Three-pane modal with interactive drag/keyboard pane resizing, a collapsible folder tree (`Locations`), clickable breadcrumbs & editable address bar, Back / Forward / Up / Refresh navigation, live folder search, **Details** (sortable columns) and **Grid** views, collapsible Preview pane (with structured CSV/TSV table previews, directory counts, and clear empty/error states), and keyboard shortcuts (`ArrowUp`/`ArrowDown`, `Enter`, `Backspace`, `Alt+Left`/`Right`/`Up`, `Ctrl+F`, `Escape`).
 - **Four Picker Modes**: Single file (`"file"`), multi-file (`"files"`), directory (`"dir"`), and Save As (`"save"`), plus optional inline folder creation (`allow_mkdir = TRUE`).
 - **Three-Tier Theming**:
-  - Built-in presets (`"win11"`, `"win11_dark"`, `"minimal"`, `"compact"`).
+  - Built-in presets (`"windows"`, `"windows_dark"`, `"minimal"`, `"compact"`).
   - Automatic Bootstrap 5 / `bslib` CSS variable inheritance (`--bs-body-bg`, `--bs-primary`, `--bs-border-color`, etc.).
   - Scoped `--xpl-*` CSS tokens (`accent`, `tokens = list(...)`) and `custom_css` overrides via `explorer_theme()`.
 - **Pluggable Architecture**:
@@ -67,7 +67,7 @@ shinyApp(ui, server)
 
 ```r
 theme <- explorer_theme(
-  preset = "win11_dark",
+  preset = "windows_dark",
   accent = "#4cc2ff",
   tokens = list(radius = "12px"),
   custom_css = ".xpl-titlebar { border-bottom-width: 2px; }"

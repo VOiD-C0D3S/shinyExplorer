@@ -4,7 +4,7 @@
 #' Explorer-inspired presets, CSS custom property overrides, \code{bslib}
 #' inheritance, and optional raw custom CSS.
 #'
-#' @param preset One of \code{"win11"}, \code{"win11_dark"}, \code{"minimal"},
+#' @param preset One of \code{"windows"}, \code{"windows_dark"}, \code{"minimal"},
 #'   or \code{"compact"}.
 #' @param accent Optional primary accent hex/CSS color (e.g. \code{"#0067C0"}).
 #' @param tokens Named list of CSS custom property overrides without the leading
@@ -16,7 +16,7 @@
 #'
 #' @return An object of class \code{"xpl_theme"}.
 #' @export
-explorer_theme <- function(preset = c("win11", "win11_dark", "minimal", "compact"),
+explorer_theme <- function(preset = c("windows", "windows_dark", "minimal", "compact"),
                            accent = NULL,
                            tokens = list(),
                            custom_css = NULL,
