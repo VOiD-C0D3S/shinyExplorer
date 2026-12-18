@@ -13,7 +13,8 @@
   [`close_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md)).
 - Root-jailed local filesystem provider
   ([`local_provider()`](https://voidlogiclabs.github.io/shinyExplorer/reference/local_provider.md))
-  built on `fs` with path-traversal and symlink-escape protection.
+  built on `fs` with path-traversal, dangling-symlink, hidden-path,
+  reserved-filename, and symlink-escape protection.
 - Three-tier theming
   ([`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md))
   with `windows`, `windows_dark`, `minimal`, and `compact` presets,

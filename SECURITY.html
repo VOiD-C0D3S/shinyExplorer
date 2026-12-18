@@ -73,11 +73,11 @@
 <h2 id="security-model--scope">Security Model &amp; Scope<a class="anchor" aria-label="anchor" href="#security-model--scope"></a></h2>
 <p>Because <code>shinyExplorer</code> exposes server-side filesystem browsing to Shiny clients, reports affecting these boundaries are especially relevant:</p>
 <ul><li>
-<strong>Root-jail enforcement (<code>R/provider.R</code>)</strong>: <code><a href="reference/local_provider.html">local_provider()</a></code> normalizes paths and rejects <code>..</code> traversal, drive-prefix/absolute overrides, null bytes, and symlinks resolving outside configured <code>roots</code>.</li>
+<strong>Root-jail enforcement (<code>R/provider.R</code>)</strong>: <code><a href="reference/local_provider.html">local_provider()</a></code> normalizes paths and rejects <code>..</code> traversal, drive-prefix/absolute overrides, null bytes, dangling symlinks, hidden dot-path access when <code>show_hidden = FALSE</code>, invalid/reserved filenames, and symlinks resolving outside configured <code>roots</code>.</li>
 <li>
-<strong>File preview bounds (<code><a href="reference/provider_preview.html">provider_preview()</a></code>)</strong>: Text previews are bounded by <code>max_bytes</code> (default 24 KB), null-byte checked, and image previews are restricted to safe web formats up to 2 MB.</li>
+<strong>File preview bounds (<code><a href="reference/provider_preview.html">provider_preview()</a></code>)</strong>: Text previews are bounded by <code>max_bytes</code> (default 24 KB), restricted to regular files with known size, null-byte checked, and image previews are restricted to safe web formats up to 2 MB.</li>
 <li>
-<strong>Client rendering (<code>inst/www/js/explorer.js</code>)</strong>: File names, paths, table cells, and error messages rendered into the DOM must be properly HTML-escaped to prevent XSS.</li>
+<strong>Client rendering (<code>inst/www/js/explorer.js</code>)</strong>: File names, paths, table cells, grid column styles, and error messages rendered into the DOM must be properly HTML-escaped, and image <code>data:</code> URIs validated, to prevent XSS.</li>
 </ul></div>
 </div>
 
