@@ -22,15 +22,30 @@ Explore `shinyExplorer` directly in your browser — switch **themes**,
 **accent colors**, **picker modes**, **Details / Grid views**, **preview
 CSV/R/SVG files**, and inspect the live `picked()` R return value below.
 
-Theme Win11 Light Win11 Dark Minimal Compact
+Theme
 
-Mode file files dir save
+Win11 Light
+
+Win11 Dark
+
+Minimal
+
+Compact
+
+Mode
+
+file
+
+files
+
+dir
+
+save
 
 Accent
 
-![](data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdib3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS42Ij48cGF0aCBkPSJNMi41IDUuNUExLjUgMS41IDAgMCAxIDQgNGgzLjVsMS42IDEuOEgxNkExLjUgMS41IDAgMCAxIDE3LjUgNy4zdjcuMkExLjUgMS41IDAgMCAxIDE2IDE2SDRhMS41IDEuNSAwIDAgMS0xLjUtMS41VjUuNVoiIC8+PC9zdmc+)
-
-shinyExplorer Preview
+![](data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdib3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS42Ij48cGF0aCBkPSJNMi41IDUuNUExLjUgMS41IDAgMCAxIDQgNGgzLjVsMS42IDEuOEgxNkExLjUgMS41IDAgMCAxIDE3LjUgNy4zdjcuMkExLjUgMS41IDAgMCAxIDE2IDE2SDRhMS41IDEuNSAwIDAgMS0xLjUtMS41VjUuNVoiIC8+PC9zdmc+)shinyExplorer
+Preview
 
 Interactive Simulator
 
@@ -72,15 +87,17 @@ Confirmed Return Value — `picked()`
 ```
 ```
 
+## Modal Anatomy & Interactive Slot Explorer
 
-    ## Modal Anatomy & Interactive Slot Explorer
+Click any region below to inspect how
+[`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md)
+and behavior hooks plug into the modal shell.
 
-    Click any region below to inspect how `explorer_slots()` and behavior hooks plug into the modal shell.
+![Annotated modal anatomy diagram showing the seven regions of
+shinyExplorer](reference/figures/explorer-anatomy.svg)
 
-    ![Annotated modal anatomy diagram showing the seven regions of shinyExplorer](man/figures/explorer-anatomy.svg){.xpl-diagram-frame}
-
-    ```{=html}
-    <div id="xpl-slot-inspector" class="xpl-inspector-grid">
+Annotated modal anatomy diagram showing the seven regions of
+shinyExplorer
 
 **2. Toolbar Slot**  
 Next to New folder button slot
@@ -102,23 +119,34 @@ Status badges & validate_fn slot + hook
 ``` mb-0
 ```
 
+## Three-Tier Theming & Security Architecture
 
-    ## Three-Tier Theming & Security Architecture
+`shinyExplorer` adapts automatically to
+[`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html)
+or lets you switch between four built-in presets, while
+[`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+enforces four layers of path containment on every request.
 
-    `shinyExplorer` adapts automatically to `bslib::bs_theme()` or lets you switch between four built-in presets, while `local_provider()` enforces four layers of path containment on every request.
+![Three-tier theming architecture and four built-in
+presets](reference/figures/theming-tiers.svg)
 
-    ![Three-tier theming architecture and four built-in presets](man/figures/theming-tiers.svg){.xpl-diagram-frame}
+Three-tier theming architecture and four built-in presets
 
-    ![Root-jailed security pipeline and S3 xpl_provider generics](man/figures/security-pipeline.svg){.xpl-diagram-frame}
+![Root-jailed security pipeline and S3 xpl_provider
+generics](reference/figures/security-pipeline.svg)
 
-    ## Installation & Quick Start
+Root-jailed security pipeline and S3 xpl_provider generics
 
-    ```r
-    # install.packages("devtools")
-    devtools::install_github("Vatsal9195/shinyExplorer")
+## Installation & Quick Start
 
-    # Launch the bundled multi-example Shiny demo
-    shinyExplorer::run_demo()
+``` r
+
+# install.packages("devtools")
+devtools::install_github("Vatsal9195/shinyExplorer")
+
+# Launch the bundled multi-example Shiny demo
+shinyExplorer::run_demo()
+```
 
 ``` r
 
