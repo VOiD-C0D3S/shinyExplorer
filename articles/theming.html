@@ -98,10 +98,10 @@ presets</div>
 presets:</p>
 <ul>
 <li>
-<code>"win11"</code> <em>(default)</em>: Windows 11 File Explorer
+<code>"windows"</code> <em>(default)</em>: Windows File Explorer
 light appearance.</li>
 <li>
-<code>"win11_dark"</code>: Dark slate surface palette with cyan
+<code>"windows_dark"</code>: Dark slate surface palette with cyan
 (<code>#4cc2ff</code>) highlights.</li>
 <li>
 <code>"minimal"</code>: Neutral high-contrast monochrome palette
@@ -113,9 +113,13 @@ with tighter radius (<code>6px</code>).</li>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://voidlogiclabs.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">dark_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_theme.html">explorer_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"win11_dark"</span><span class="op">)</span></span>
+<span><span class="va">dark_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_theme.html">explorer_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"windows_dark"</span><span class="op">)</span></span>
 <span><span class="va">dark_theme</span><span class="op">$</span><span class="va">preset</span></span>
-<span><span class="co">#&gt; [1] "win11_dark"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "windows_dark"</span></span>
+<span></span>
+<span><span class="va">compact_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_theme.html">explorer_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"compact"</span><span class="op">)</span></span>
+<span><span class="va">compact_theme</span><span class="op">$</span><span class="va">preset</span></span>
+<span><span class="co">#&gt; [1] "compact"</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="tier-2-automatic-bslib-bootstrap-5-inheritance">Tier 2: Automatic <code>bslib</code> / Bootstrap 5 Inheritance<a class="anchor" aria-label="anchor" href="#tier-2-automatic-bslib-bootstrap-5-inheritance"></a>
@@ -123,7 +127,7 @@ with tighter radius (<code>6px</code>).</li>
 <p>When your host Shiny app uses <code><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bslib::bs_theme()</a></code>
 (Bootstrap 5), core variables in <code>explorer.css</code> automatically
 read <code>--bs-*</code> CSS custom properties before falling back to
-Windows 11 defaults:</p>
+Windows defaults:</p>
 <ul>
 <li>
 <code>--xpl-font</code> inherits
@@ -149,7 +153,25 @@ Windows 11 defaults:</p>
 </ul>
 <p>No extra configuration is required—passing the default
 <code>theme = explorer_theme()</code> adapts to your <code>bslib</code>
-Bootswatch theme automatically.</p>
+Bootswatch theme automatically:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://voidlogiclabs.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/page.html" class="external-link">page_fluid</a></span><span class="op">(</span></span>
+<span>  theme <span class="op">=</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, bootswatch <span class="op">=</span> <span class="st">"minty"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/explorer_button.html">explorer_button</a></span><span class="op">(</span><span class="st">"pick"</span>, <span class="st">"Choose File"</span>, class <span class="op">=</span> <span class="st">"btn-primary"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">picked</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span></span>
+<span>    id <span class="op">=</span> <span class="st">"pick"</span>,</span>
+<span>    roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Project <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="tier-3-accent-css-tokens-and-custom-css">Tier 3: Accent, CSS Tokens, and Custom CSS<a class="anchor" aria-label="anchor" href="#tier-3-accent-css-tokens-and-custom-css"></a>
@@ -159,7 +181,7 @@ you override the accent color, any <code>--xpl-*</code> CSS custom
 property via <code>tokens</code>, extra container classes via
 <code>class</code>, and scoped CSS rules via
 <code>custom_css</code>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brand_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_theme.html">explorer_theme</a></span><span class="op">(</span></span>
 <span>  preset <span class="op">=</span> <span class="st">"minimal"</span>,</span>
 <span>  accent <span class="op">=</span> <span class="st">"#7c3aed"</span>,</span>
@@ -293,7 +315,7 @@ exposes the following CSS custom properties inside
 <div class="section level2">
 <h2 id="using-a-custom-theme-in-shiny">Using a Custom Theme in Shiny<a class="anchor" aria-label="anchor" href="#using-a-custom-theme-in-shiny"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://voidlogiclabs.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
@@ -308,7 +330,7 @@ exposes the following CSS custom properties inside
 <span>    id <span class="op">=</span> <span class="st">"pick"</span>,</span>
 <span>    roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Project <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    theme <span class="op">=</span> <span class="fu"><a href="../reference/explorer_theme.html">explorer_theme</a></span><span class="op">(</span></span>
-<span>      preset <span class="op">=</span> <span class="st">"win11_dark"</span>,</span>
+<span>      preset <span class="op">=</span> <span class="st">"windows_dark"</span>,</span>
 <span>      accent <span class="op">=</span> <span class="st">"#38bdf8"</span>,</span>
 <span>      tokens <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="st">"12px"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>

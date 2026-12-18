@@ -60,11 +60,32 @@ list with:
 | `state$navigate(root, rel_path)` | Function | Programmatically navigate the Explorer modal. |
 | `state$refresh()` | Function | Trigger a fresh directory listing. |
 
-### Example: Pinned Sidebar Shortcut & Custom CSV Preview
+### Example: Toolbar, Sidebar, Preview, and Footer Slots
+
+The example below uses all four regions together—calling
+`state$navigate()`, `state$refresh()`, `state$active_item()`,
+`state$selection()`, `state$full_path()`, and `state$mode`:
 
 ``` r
 
 custom_slots <- explorer_slots(
+  toolbar = explorer_slot(
+    ui = function(id) {
+      ns <- NS(id)
+      actionButton(ns("touch_readme"), "Create README.md", class = "btn btn-sm btn-outline-secondary")
+    },
+    server = function(id, state) {
+      moduleServer(id, function(input, output, session) {
+        observeEvent(input$touch_readme, {
+          target <- file.path(state$full_path(), "README.md")
+          if (!file.exists(target)) {
+            writeLines("# Notes", target)
+          }
+          state$refresh()
+        })
+      })
+    }
+  ),
   sidebar = explorer_slot(
     ui = function(id) {
       ns <- NS(id)
@@ -92,6 +113,24 @@ custom_slots <- explorer_slots(
           item <- state$active_item()
           req(item, !isTRUE(item$is_dir[[1L]]), identical(tolower(item$ext[[1L]]), "csv"))
           utils::read.csv(item$full_path[[1L]], nrows = 5)
+        })
+      })
+    }
+  ),
+  footer = explorer_slot(
+    ui = function(id) {
+      ns <- NS(id)
+      textOutput(ns("sel_summary"), inline = TRUE)
+    },
+    server = function(id, state) {
+      moduleServer(id, function(input, output, session) {
+        output$sel_summary <- renderText({
+          sel <- state$selection()
+          if (nrow(sel) == 0L) {
+            return(paste0("Mode: ", state$mode, " | /", state$rel_path()))
+          }
+          total <- sum(sel$size_bytes[!sel$is_dir], na.rm = TRUE)
+          sprintf("%d selected (%s bytes)", nrow(sel), format(total, big.mark = ","))
         })
       })
     }
@@ -127,6 +166,17 @@ cols <- explorer_columns(
 vapply(cols, function(x) x$label, character(1L))
 #> [1] "Name"          "Date modified" "Type"          "Size"         
 #> [5] "Ext"
+
+# Or replace the default columns entirely:
+minimal_cols <- explorer_columns(
+  explorer_column("name", "File", width = "1fr", align = "left"),
+  explorer_column("ext_tag", "Ext", width = "70px", align = "center", fn = function(item) {
+    if (isTRUE(item$is_dir)) "DIR" else toupper(item$ext)
+  }),
+  include_defaults = FALSE
+)
+vapply(minimal_cols, function(x) x$label, character(1L))
+#> [1] "File" "Ext"
 ```
 
 ## Behavior Hooks
@@ -151,8 +201,16 @@ custom_icon_fn <- function(item) {
   if (!isTRUE(item$is_dir) && identical(tolower(item$ext), "rds")) {
     return("data")
   }
+  if (!isTRUE(item$is_dir) && identical(tolower(item$ext), "parquet")) {
+    return('<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="#0ea5e9"/></svg>')
+  }
   default_icon_fn(item)
 }
+
+custom_icon_fn(list(is_dir = FALSE, ext = "rds"))
+#> [1] "data"
+custom_icon_fn(list(is_dir = FALSE, ext = "parquet"))
+#> [1] "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"2\" fill=\"#0ea5e9\"/></svg>"
 ```
 
 ### 2. `filter_fn(items, query, ext_filter)`
@@ -177,6 +235,22 @@ default_filter_fn(sample_items, query = "", ext_filter = "csv")
 #>        name is_dir ext
 #> 1       raw   TRUE    
 #> 2 sales.csv  FALSE csv
+
+# Wrap default_filter_fn() to exclude backup or oversized files
+no_backups_filter <- function(items, query = "", ext_filter = NULL) {
+  out <- default_filter_fn(items, query = query, ext_filter = ext_filter)
+  out[!grepl("\\.bak$", out$name, ignore.case = TRUE), , drop = FALSE]
+}
+
+sample_with_bak <- rbind(
+  sample_items,
+  data.frame(name = "old.csv.bak", is_dir = FALSE, ext = "bak", stringsAsFactors = FALSE)
+)
+no_backups_filter(sample_with_bak, query = "", ext_filter = "*")
+#>        name is_dir ext
+#> 1       raw   TRUE    
+#> 2 sales.csv  FALSE csv
+#> 3 notes.txt  FALSE txt
 ```
 
 ### 3. `validate_fn(selection, mode, save_name)`
@@ -205,4 +279,24 @@ csv_only_validate(bad_pick, mode = "file")
 #> 
 #> $message
 #> [1] "Please select a .csv file."
+```
+
+## Putting Slots, Columns, and Hooks Together
+
+Pass your customized `slots`, `columns`, `icon_fn`, `filter_fn`, and
+`validate_fn` directly to
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md):
+
+``` r
+
+picked <- explorer_server(
+  id = "custom_picker",
+  roots = c(Project = getwd()),
+  mode = "files",
+  slots = custom_slots,
+  columns = cols,
+  icon_fn = custom_icon_fn,
+  filter_fn = no_backups_filter,
+  validate_fn = csv_only_validate
+)
 ```

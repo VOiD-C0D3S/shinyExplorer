@@ -8,7 +8,7 @@ Windows Explorer-inspired presets, CSS custom property overrides,
 
 ``` r
 explorer_theme(
-  preset = c("win11", "win11_dark", "minimal", "compact"),
+  preset = c("windows", "windows_dark", "minimal", "compact"),
   accent = NULL,
   tokens = list(),
   custom_css = NULL,
@@ -20,7 +20,7 @@ explorer_theme(
 
 - preset:
 
-  One of `"win11"`, `"win11_dark"`, `"minimal"`, or `"compact"`.
+  One of `"windows"`, `"windows_dark"`, `"minimal"`, or `"compact"`.
 
 - accent:
 

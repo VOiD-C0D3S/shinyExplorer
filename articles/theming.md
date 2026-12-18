@@ -16,8 +16,8 @@ Three-tier theming architecture and built-in presets
 [`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md)
 ships with four ready-to-use visual presets:
 
-- `"win11"` *(default)*: Windows 11 File Explorer light appearance.
-- `"win11_dark"`: Dark slate surface palette with cyan (`#4cc2ff`)
+- `"windows"` *(default)*: Windows File Explorer light appearance.
+- `"windows_dark"`: Dark slate surface palette with cyan (`#4cc2ff`)
   highlights.
 - `"minimal"`: Neutral high-contrast monochrome palette with tighter
   radius (`6px`).
@@ -28,9 +28,13 @@ ships with four ready-to-use visual presets:
 
 library(shinyExplorer)
 
-dark_theme <- explorer_theme(preset = "win11_dark")
+dark_theme <- explorer_theme(preset = "windows_dark")
 dark_theme$preset
-#> [1] "win11_dark"
+#> [1] "windows_dark"
+
+compact_theme <- explorer_theme(preset = "compact")
+compact_theme$preset
+#> [1] "compact"
 ```
 
 ## Tier 2: Automatic `bslib` / Bootstrap 5 Inheritance
@@ -38,8 +42,7 @@ dark_theme$preset
 When your host Shiny app uses
 [`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html)
 (Bootstrap 5), core variables in `explorer.css` automatically read
-`--bs-*` CSS custom properties before falling back to Windows 11
-defaults:
+`--bs-*` CSS custom properties before falling back to Windows defaults:
 
 - `--xpl-font` inherits `--bs-body-font-family`
 - `--xpl-bg` inherits `--bs-body-bg`
@@ -50,7 +53,28 @@ defaults:
 
 No extra configuration is required—passing the default
 `theme = explorer_theme()` adapts to your `bslib` Bootswatch theme
-automatically.
+automatically:
+
+``` r
+
+library(shiny)
+library(bslib)
+library(shinyExplorer)
+
+ui <- page_fluid(
+  theme = bs_theme(version = 5, bootswatch = "minty"),
+  explorer_button("pick", "Choose File", class = "btn-primary")
+)
+
+server <- function(input, output, session) {
+  picked <- explorer_server(
+    id = "pick",
+    roots = c(Project = getwd())
+  )
+}
+
+shinyApp(ui, server)
+```
 
 ## Tier 3: Accent, CSS Tokens, and Custom CSS
 
@@ -134,7 +158,7 @@ server <- function(input, output, session) {
     id = "pick",
     roots = c(Project = getwd()),
     theme = explorer_theme(
-      preset = "win11_dark",
+      preset = "windows_dark",
       accent = "#38bdf8",
       tokens = list(radius = "12px")
     )

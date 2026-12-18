@@ -226,7 +226,7 @@
   border-radius: 4px;
 }
 
-.xpl-sim-modal[data-xpl-preset="win11_dark"] {
+.xpl-sim-modal[data-xpl-preset="windows_dark"] {
   --xpl-bg: #1e1f24;
   --xpl-surface: #25272d;
   --xpl-surface-alt: #2b2d35;

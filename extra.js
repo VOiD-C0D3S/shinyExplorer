@@ -53,7 +53,7 @@
             previewText: "---\ntitle: \"Get Started with shinyExplorer\"\n---\nUse explorer_button() + explorer_server() to mount a root-jailed file modal." },
           { name: "theming.Rmd", is_dir: false, type: "R Markdown", size: 4120, ext: "rmd", rel: "vignettes/theming.Rmd",
             previewKind: "text",
-            previewText: "explorer_theme(preset = \"win11_dark\", accent = \"#4cc2ff\")" }
+            previewText: "explorer_theme(preset = \"windows_dark\", accent = \"#4cc2ff\")" }
         ]
       }
     },
@@ -100,7 +100,7 @@
 
   function initPlayground(rootEl) {
     var state = {
-      preset: "win11",
+      preset: "windows",
       accent: "#0067c0",
       mode: "file",
       view: "details",
@@ -362,7 +362,7 @@
         rootEl.querySelectorAll("[data-pg-preset]").forEach(function (b) { b.classList.remove("is-active"); });
         btn.classList.add("is-active");
         state.preset = btn.getAttribute("data-pg-preset");
-        var defaultAccents = { win11: "#0067c0", win11_dark: "#4cc2ff", minimal: "#18181b", compact: "#0067c0" };
+        var defaultAccents = { windows: "#0067c0", windows_dark: "#4cc2ff", minimal: "#18181b", compact: "#0067c0" };
         state.accent = defaultAccents[state.preset] || "#0067c0";
         render();
       });

@@ -141,6 +141,11 @@ R:</p>
 <span>  allow_mkdir <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Inspect configured root labels</span></span>
+<span><span class="fu"><a href="../reference/local_provider.html">provider_roots</a></span><span class="op">(</span><span class="va">prov</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                   Workspace </span></span>
+<span><span class="co">#&gt; "/tmp/RtmpgtMNvy/xpl_vignette_1a8c7c8df3ec"</span></span>
+<span></span>
 <span><span class="co"># List root contents</span></span>
 <span><span class="va">listing</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/provider_list.html">provider_list</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span><span class="op">)</span></span>
 <span><span class="va">listing</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"is_dir"</span>, <span class="st">"type"</span>, <span class="st">"size"</span><span class="op">)</span><span class="op">]</span></span>
@@ -148,17 +153,48 @@ R:</p>
 <span><span class="co">#&gt; 1       docs   TRUE File folder     </span></span>
 <span><span class="co">#&gt; 2 sample.csv  FALSE    CSV File 14 B</span></span>
 <span></span>
+<span><span class="co"># List immediate child folders for the navigation tree</span></span>
+<span><span class="fu"><a href="../reference/provider_tree.html">provider_tree</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   name      root rel_path                                      full_path</span></span>
+<span><span class="co">#&gt; 1 docs Workspace     docs /tmp/RtmpgtMNvy/xpl_vignette_1a8c7c8df3ec/docs</span></span>
+<span></span>
 <span><span class="co"># Create a subfolder safely</span></span>
 <span><span class="va">created</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/provider_mkdir.html">provider_mkdir</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span>, rel_path <span class="op">=</span> <span class="st">"docs"</span>, name <span class="op">=</span> <span class="st">"exports"</span><span class="op">)</span></span>
 <span><span class="va">created</span><span class="op">$</span><span class="va">rel_path</span></span>
 <span><span class="co">#&gt; [1] "docs/exports"</span></span>
 <span></span>
-<span><span class="co"># Preview a text/CSV file (capped at max_bytes)</span></span>
+<span><span class="co"># Preview a text/CSV file (capped at max_bytes; CSV/TSV also populates `table`)</span></span>
 <span><span class="va">prev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/provider_preview.html">provider_preview</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span>, rel_path <span class="op">=</span> <span class="st">"sample.csv"</span><span class="op">)</span></span>
 <span><span class="va">prev</span><span class="op">$</span><span class="va">kind</span></span>
 <span><span class="co">#&gt; [1] "text"</span></span>
 <span><span class="va">prev</span><span class="op">$</span><span class="va">text</span></span>
-<span><span class="co">#&gt; [1] "id,value\n1,42\n"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "id,value\n1,42\n"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">prev</span><span class="op">$</span><span class="va">table</span><span class="op">)</span></span>
+<span><span class="co">#&gt; List of 4</span></span>
+<span><span class="co">#&gt;  $ headers       :List of 2</span></span>
+<span><span class="co">#&gt;   ..$ : chr "id"</span></span>
+<span><span class="co">#&gt;   ..$ : chr "value"</span></span>
+<span><span class="co">#&gt;  $ rows          :List of 1</span></span>
+<span><span class="co">#&gt;   ..$ :List of 2</span></span>
+<span><span class="co">#&gt;   .. ..$ : chr "1"</span></span>
+<span><span class="co">#&gt;   .. ..$ : chr "42"</span></span>
+<span><span class="co">#&gt;  $ truncated_rows: logi FALSE</span></span>
+<span><span class="co">#&gt;  $ truncated_cols: logi FALSE</span></span>
+<span></span>
+<span><span class="co"># Preview a directory (reports item, subfolder, and file counts)</span></span>
+<span><span class="va">dir_prev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/provider_preview.html">provider_preview</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span>, rel_path <span class="op">=</span> <span class="st">"docs"</span><span class="op">)</span></span>
+<span><span class="va">dir_prev</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kind"</span>, <span class="st">"item_count"</span>, <span class="st">"dir_count"</span>, <span class="st">"file_count"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; $kind</span></span>
+<span><span class="co">#&gt; [1] "dir"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $item_count</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $dir_count</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $file_count</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 <p>Path traversal attempts outside the configured root fail with an
 error:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -225,8 +261,124 @@ optional if <code>isTRUE(provider$allow_mkdir)</code>.</li>
 <code>kind</code>, and <code>text</code> / <code>data_uri</code> /
 <code>item_count</code>).</li>
 </ul>
+<div class="section level3">
+<h3 id="minimal-runnable-custom-provider-example">Minimal Runnable Custom Provider Example<a class="anchor" aria-label="anchor" href="#minimal-runnable-custom-provider-example"></a>
+</h3>
+<p>The example below implements a read-only in-memory dataset catalog
+provider (<code>"xpl_memory_provider"</code>) that works directly with
+<code><a href="../reference/explorer_server.html">explorer_server()</a></code>:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">memory_provider</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">entries</span>, <span class="va">root_name</span> <span class="op">=</span> <span class="st">"Catalog"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>root_name <span class="op">=</span> <span class="va">root_name</span>, entries <span class="op">=</span> <span class="va">entries</span>, allow_mkdir <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"xpl_memory_provider"</span>, <span class="st">"xpl_provider"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">provider_roots.xpl_memory_provider</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">provider</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mem://"</span>, <span class="va">provider</span><span class="op">$</span><span class="va">root_name</span><span class="op">)</span>, <span class="va">provider</span><span class="op">$</span><span class="va">root_name</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">provider_resolve.xpl_memory_provider</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">provider</span>, <span class="va">root</span>, <span class="va">rel_path</span> <span class="op">=</span> <span class="st">""</span>, <span class="va">must_exist</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">root</span>, <span class="va">provider</span><span class="op">$</span><span class="va">root_name</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Unknown root: "</span>, <span class="va">root</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">clean_rel</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">rel_path</span><span class="op">)</span><span class="op">)</span> <span class="st">""</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">rel_path</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">clean_rel</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">must_exist</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">!</span><span class="op">(</span><span class="va">clean_rel</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">provider</span><span class="op">$</span><span class="va">entries</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Entry not found: "</span>, <span class="va">clean_rel</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    root <span class="op">=</span> <span class="va">root</span>,</span>
+<span>    root_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mem://"</span>, <span class="va">root</span><span class="op">)</span>,</span>
+<span>    rel_path <span class="op">=</span> <span class="va">clean_rel</span>,</span>
+<span>    full_path <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">clean_rel</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mem://"</span>, <span class="va">root</span>, <span class="st">"/"</span>, <span class="va">clean_rel</span><span class="op">)</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mem://"</span>, <span class="va">root</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">provider_list.xpl_memory_provider</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">provider</span>, <span class="va">root</span>, <span class="va">rel_path</span> <span class="op">=</span> <span class="st">""</span>, <span class="va">include_hidden</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">root</span>, <span class="va">provider</span><span class="op">$</span><span class="va">root_name</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">rel_path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>      name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, root <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, rel_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>,</span>
+<span>      full_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, is_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, ext <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>,</span>
+<span>      type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, size_bytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>,</span>
+<span>      modified_ts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, modified <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>,</span>
+<span>      stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>    <span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">nms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">provider</span><span class="op">$</span><span class="va">entries</span><span class="op">)</span></span>
+<span>  <span class="va">exts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/fileutils.html" class="external-link">file_ext</a></span><span class="op">(</span><span class="va">nms</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">provider</span><span class="op">$</span><span class="va">entries</span>, <span class="kw">function</span><span class="op">(</span><span class="va">txt</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">txt</span>, type <span class="op">=</span> <span class="st">"bytes"</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    name <span class="op">=</span> <span class="va">nms</span>,</span>
+<span>    root <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">root</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">nms</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    rel_path <span class="op">=</span> <span class="va">nms</span>,</span>
+<span>    full_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mem://"</span>, <span class="va">root</span>, <span class="st">"/"</span>, <span class="va">nms</span><span class="op">)</span>,</span>
+<span>    is_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">nms</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    ext <span class="op">=</span> <span class="va">exts</span>,</span>
+<span>    type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">toupper</a></span><span class="op">(</span><span class="va">exts</span><span class="op">)</span>, <span class="st">" File"</span><span class="op">)</span>,</span>
+<span>    size_bytes <span class="op">=</span> <span class="va">sizes</span>,</span>
+<span>    size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">sizes</span>, <span class="st">" B"</span><span class="op">)</span>,</span>
+<span>    modified_ts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">nms</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    modified <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"2026-01-01 00:00"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">nms</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">provider_tree.xpl_memory_provider</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">provider</span>, <span class="va">root</span>, <span class="va">rel_path</span> <span class="op">=</span> <span class="st">""</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, root <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>,</span>
+<span>    rel_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, full_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>,</span>
+<span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">provider_preview.xpl_memory_provider</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">provider</span>, <span class="va">root</span>, <span class="va">rel_path</span> <span class="op">=</span> <span class="st">""</span>, <span class="va">max_bytes</span> <span class="op">=</span> <span class="fl">24576L</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">rel_path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      name <span class="op">=</span> <span class="va">root</span>, root <span class="op">=</span> <span class="va">root</span>, rel_path <span class="op">=</span> <span class="st">""</span>, full_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mem://"</span>, <span class="va">root</span><span class="op">)</span>,</span>
+<span>      is_dir <span class="op">=</span> <span class="cn">TRUE</span>, ext <span class="op">=</span> <span class="st">""</span>, size <span class="op">=</span> <span class="st">""</span>, size_bytes <span class="op">=</span> <span class="fl">0</span>, modified <span class="op">=</span> <span class="st">""</span>,</span>
+<span>      kind <span class="op">=</span> <span class="st">"dir"</span>, item_count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">provider</span><span class="op">$</span><span class="va">entries</span><span class="op">)</span>,</span>
+<span>      dir_count <span class="op">=</span> <span class="fl">0L</span>, file_count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">provider</span><span class="op">$</span><span class="va">entries</span><span class="op">)</span></span>
+<span>    <span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">txt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">provider</span><span class="op">$</span><span class="va">entries</span><span class="op">[[</span><span class="va">rel_path</span><span class="op">]</span><span class="op">]</span>, <span class="fl">1L</span>, <span class="va">max_bytes</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    name <span class="op">=</span> <span class="va">rel_path</span>, root <span class="op">=</span> <span class="va">root</span>, rel_path <span class="op">=</span> <span class="va">rel_path</span>,</span>
+<span>    full_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mem://"</span>, <span class="va">root</span>, <span class="st">"/"</span>, <span class="va">rel_path</span><span class="op">)</span>,</span>
+<span>    is_dir <span class="op">=</span> <span class="cn">FALSE</span>, ext <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/fileutils.html" class="external-link">file_ext</a></span><span class="op">(</span><span class="va">rel_path</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">txt</span>, type <span class="op">=</span> <span class="st">"bytes"</span><span class="op">)</span>, <span class="st">" B"</span><span class="op">)</span>,</span>
+<span>    size_bytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">txt</span>, type <span class="op">=</span> <span class="st">"bytes"</span><span class="op">)</span>,</span>
+<span>    modified <span class="op">=</span> <span class="st">"2026-01-01 00:00:00"</span>,</span>
+<span>    kind <span class="op">=</span> <span class="st">"text"</span>, text <span class="op">=</span> <span class="va">txt</span>, truncated <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    line_count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">txt</span>, <span class="st">"\n"</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1L</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># Register S3 methods so shinyExplorer generics dispatch across namespaces</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">fn_name</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"provider_roots"</span>, <span class="st">"provider_resolve"</span>, <span class="st">"provider_list"</span>, <span class="st">"provider_tree"</span>, <span class="st">"provider_preview"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-internal.html" class="external-link">registerS3method</a></span><span class="op">(</span><span class="va">fn_name</span>, <span class="st">"xpl_memory_provider"</span>, <span class="fu"><a href="https://rdrr.io/r/base/get.html" class="external-link">get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">fn_name</span>, <span class="st">".xpl_memory_provider"</span><span class="op">)</span><span class="op">)</span>, envir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-internal.html" class="external-link">asNamespace</a></span><span class="op">(</span><span class="st">"shinyExplorer"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">mem_prov</span> <span class="op">&lt;-</span> <span class="fu">memory_provider</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="st">"iris_sample.csv"</span> <span class="op">=</span> <span class="st">"Sepal.Length,Species\n5.1,setosa\n4.9,setosa"</span>,</span>
+<span>  <span class="st">"notes.md"</span> <span class="op">=</span> <span class="st">"# Virtual Catalog\nServed from memory."</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/provider_list.html">provider_list</a></span><span class="op">(</span><span class="va">mem_prov</span>, root <span class="op">=</span> <span class="st">"Catalog"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"type"</span>, <span class="st">"size"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                            name     type size</span></span>
+<span><span class="co">#&gt; iris_sample.csv iris_sample.csv CSV File 42 B</span></span>
+<span><span class="co">#&gt; notes.md               notes.md  MD File 37 B</span></span>
+<span><span class="fu"><a href="../reference/provider_preview.html">provider_preview</a></span><span class="op">(</span><span class="va">mem_prov</span>, root <span class="op">=</span> <span class="st">"Catalog"</span>, rel_path <span class="op">=</span> <span class="st">"notes.md"</span><span class="op">)</span><span class="op">$</span><span class="va">text</span></span>
+<span><span class="co">#&gt; [1] "# Virtual Catalog\nServed from memory."</span></span></code></pre></div>
 <p>Pass your custom provider instance via
-<code>explorer_server(..., provider = my_provider)</code>.</p>
+<code>explorer_server(..., provider = mem_prov)</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">picked</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="st">"catalog"</span>,</span>
+<span>  mode <span class="op">=</span> <span class="st">"file"</span>,</span>
+<span>  provider <span class="op">=</span> <span class="va">mem_prov</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

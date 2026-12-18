@@ -24,9 +24,9 @@ CSV/R/SVG files**, and inspect the live `picked()` R return value below.
 
 Theme
 
-Win11 Light
+Windows Light
 
-Win11 Dark
+Windows Dark
 
 Minimal
 

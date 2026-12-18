@@ -202,32 +202,139 @@ confirm with no item selected to pick the current folder).</li>
 <li>
 <strong><code>"save"</code></strong>: Enter or pick a filename in
 the editable footer input; <code>validate_fn</code> checks for invalid
-filename characters and <code>build_confirmed_result()</code> reports
-<code>exists = TRUE/FALSE</code>.</li>
+filename characters and reports <code>exists = TRUE/FALSE</code>.</li>
 </ul>
+<div class="section level3">
+<h3 id="multi-file-selection-files-and-grid-view">Multi-File Selection (<code>"files"</code>) and Grid View<a class="anchor" aria-label="anchor" href="#multi-file-selection-files-and-grid-view"></a>
+</h3>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">save_target</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span></span>
-<span>  id <span class="op">=</span> <span class="st">"save_report"</span>,</span>
-<span>  roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Reports <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  mode <span class="op">=</span> <span class="st">"save"</span>,</span>
-<span>  default_filename <span class="op">=</span> <span class="st">"summary.csv"</span>,</span>
-<span>  filetypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"CSV files"</span> <span class="op">=</span> <span class="st">"csv"</span>, <span class="st">"All files"</span> <span class="op">=</span> <span class="st">"*"</span><span class="op">)</span>,</span>
-<span>  allow_mkdir <span class="op">=</span> <span class="cn">TRUE</span></span>
+<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/explorer_button.html">explorer_button</a></span><span class="op">(</span><span class="st">"multi"</span>, <span class="st">"Select CSV Files..."</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderTable.html" class="external-link">tableOutput</a></span><span class="op">(</span><span class="st">"summary"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">picked</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span></span>
+<span>    id <span class="op">=</span> <span class="st">"multi"</span>,</span>
+<span>    roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    mode <span class="op">=</span> <span class="st">"files"</span>,</span>
+<span>    view <span class="op">=</span> <span class="st">"grid"</span>,</span>
+<span>    filetypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"csv"</span>, <span class="st">"tsv"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderTable.html" class="external-link">renderTable</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>    <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">picked</span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/req.html" class="external-link">req</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>      file <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">names</span>,</span>
+<span>      rel_path <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">rel_paths</span>,</span>
+<span>      bytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.info.html" class="external-link">file.info</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">paths</span><span class="op">)</span><span class="op">$</span><span class="va">size</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="directory-selection-dir">Directory Selection (<code>"dir"</code>)<a class="anchor" aria-label="anchor" href="#directory-selection-dir"></a>
+</h3>
+<p>In <code>"dir"</code> mode, users can click a folder and press
+<strong>Select Folder</strong>, or confirm with nothing selected to
+choose the currently open directory:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/explorer_button.html">explorer_button</a></span><span class="op">(</span><span class="st">"folder"</span>, <span class="st">"Choose Output Folder..."</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/textOutput.html" class="external-link">verbatimTextOutput</a></span><span class="op">(</span><span class="st">"folder_contents"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">picked</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span></span>
+<span>    id <span class="op">=</span> <span class="st">"folder"</span>,</span>
+<span>    roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Workspace <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    mode <span class="op">=</span> <span class="st">"dir"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"Select Output Directory"</span>,</span>
+<span>    allow_mkdir <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    show_preview <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">folder_contents</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html" class="external-link">renderPrint</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>    <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">picked</span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/req.html" class="external-link">req</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>selected <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">paths</span>, files <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">paths</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="save-as-save-with-overwrite-check">Save As (<code>"save"</code>) with Overwrite Check<a class="anchor" aria-label="anchor" href="#save-as-save-with-overwrite-check"></a>
+</h3>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/explorer_button.html">explorer_button</a></span><span class="op">(</span><span class="st">"save_btn"</span>, <span class="st">"Export Report..."</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/textOutput.html" class="external-link">textOutput</a></span><span class="op">(</span><span class="st">"save_status"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">save_target</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span></span>
+<span>    id <span class="op">=</span> <span class="st">"save_btn"</span>,</span>
+<span>    roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Reports <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    mode <span class="op">=</span> <span class="st">"save"</span>,</span>
+<span>    default_filename <span class="op">=</span> <span class="st">"summary.csv"</span>,</span>
+<span>    filetypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"CSV files"</span> <span class="op">=</span> <span class="st">"csv"</span>, <span class="st">"All files"</span> <span class="op">=</span> <span class="st">"*"</span><span class="op">)</span>,</span>
+<span>    allow_mkdir <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">status_msg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/reactiveVal.html" class="external-link">reactiveVal</a></span><span class="op">(</span><span class="st">"No export yet."</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/observeEvent.html" class="external-link">observeEvent</a></span><span class="op">(</span><span class="fu">save_target</span><span class="op">(</span><span class="op">)</span>, <span class="op">{</span></span>
+<span>    <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">save_target</span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/req.html" class="external-link">req</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">exists</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/showNotification.html" class="external-link">showNotification</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Overwriting"</span>, <span class="va">res</span><span class="op">$</span><span class="va">names</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"warning"</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span>, <span class="va">res</span><span class="op">$</span><span class="va">paths</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    <span class="fu">status_msg</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Saved to:"</span>, <span class="va">res</span><span class="op">$</span><span class="va">paths</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">save_status</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html" class="external-link">renderText</a></span><span class="op">(</span><span class="fu">status_msg</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="multiple-roots-initial-location-and-modal-options">Multiple Roots, Initial Location, and Modal Options<a class="anchor" aria-label="anchor" href="#multiple-roots-initial-location-and-modal-options"></a>
+</h2>
+<p>Provide multiple named directories in <code>roots</code>, start
+inside a specific subfolder using <code>default_root</code> and
+<code>default_path</code>, and toggle dotfiles with
+<code>show_hidden</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">picked</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="st">"project_browser"</span>,</span>
+<span>  roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Project <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span>, Temp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  default_root <span class="op">=</span> <span class="st">"Project"</span>,</span>
+<span>  default_path <span class="op">=</span> <span class="st">"R"</span>,</span>
+<span>  title <span class="op">=</span> <span class="st">"Browse R Sources"</span>,</span>
+<span>  view <span class="op">=</span> <span class="st">"details"</span>,</span>
+<span>  show_preview <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  show_hidden <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<p>You can also mount multiple independent
+<code><a href="../reference/explorer_button.html">explorer_button()</a></code> / <code><a href="../reference/explorer_server.html">explorer_server()</a></code> pairs
+with distinct <code>id</code>s on the same page (see
+<code><a href="../reference/run_demo.html">shinyExplorer::run_demo()</a></code> for a three-picker
+<code>bslib</code> dashboard example).</p>
 </div>
 <div class="section level2">
 <h2 id="programmatic-open-and-close">Programmatic Open and Close<a class="anchor" aria-label="anchor" href="#programmatic-open-and-close"></a>
 </h2>
-<p>If you want to launch the modal from custom server logic (for
-example, a row button, menu item, or observer) instead of
+<p>If you want to launch or dismiss the modal from custom server logic
+(for example, a row button, menu item, or background timer) instead of
 <code><a href="../reference/explorer_button.html">explorer_button()</a></code>, mount the assets with
 <code><a href="../reference/explorer_ui.html">explorer_ui()</a></code> and call <code><a href="../reference/open_explorer.html">open_explorer()</a></code> /
 <code><a href="../reference/open_explorer.html">close_explorer()</a></code> on the reactive returned by
 <code><a href="../reference/explorer_server.html">explorer_server()</a></code>:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/explorer_ui.html">explorer_ui</a></span><span class="op">(</span><span class="st">"picker"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton</a></span><span class="op">(</span><span class="st">"launch"</span>, <span class="st">"Choose Dataset"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton</a></span><span class="op">(</span><span class="st">"launch"</span>, <span class="st">"Choose Dataset"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton</a></span><span class="op">(</span><span class="st">"dismiss"</span>, <span class="st">"Force Close"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
@@ -236,6 +343,10 @@ example, a row button, menu item, or observer) instead of
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/observeEvent.html" class="external-link">observeEvent</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">launch</span>, <span class="op">{</span></span>
 <span>    <span class="fu"><a href="../reference/open_explorer.html">open_explorer</a></span><span class="op">(</span><span class="va">picked</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/observeEvent.html" class="external-link">observeEvent</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">dismiss</span>, <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/open_explorer.html">close_explorer</a></span><span class="op">(</span><span class="va">picked</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -243,7 +354,7 @@ example, a row button, menu item, or observer) instead of
 </h2>
 <p>Pass <code>filetypes</code> as either a character vector of
 extensions or a named list to populate the footer dropdown:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Single extension filter + "All files (*.*)" fallback</span></span>
 <span><span class="fu"><a href="../reference/explorer_server.html">explorer_server</a></span><span class="op">(</span><span class="st">"csv_picker"</span>, roots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, filetypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"csv"</span>, <span class="st">"tsv"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

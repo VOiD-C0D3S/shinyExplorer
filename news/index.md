@@ -16,7 +16,7 @@
   built on `fs` with path-traversal and symlink-escape protection.
 - Three-tier theming
   ([`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md))
-  with `win11`, `win11_dark`, `minimal`, and `compact` presets,
+  with `windows`, `windows_dark`, `minimal`, and `compact` presets,
   `--xpl-*` CSS variables, `bslib` inheritance, and custom CSS support.
 - Pluggable UI/server slots
   ([`explorer_slots()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_slots.md),
