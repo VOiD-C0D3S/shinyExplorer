@@ -27,7 +27,6 @@ Explore `shinyExplorer` directly in your browser — switch **themes**, **accent
 
 ```{=html}
 <div id="xpl-playground" class="xpl-pg-wrap">
-```
 <div class="xpl-pg-controls">
 <div class="xpl-pg-group">
 <span class="xpl-pg-label">Theme</span>
@@ -137,7 +136,6 @@ Click any region below to inspect how `explorer_slots()` and behavior hooks plug
 
 ```{=html}
 <div id="xpl-slot-inspector" class="xpl-inspector-grid">
-```
 <div class="xpl-hotspot-list">
 <button type="button" class="xpl-hotspot-btn" data-xpl-hotspot="toolbar">
 <span><strong>2. Toolbar Slot</strong><br><small>Next to New folder button</small></span>
