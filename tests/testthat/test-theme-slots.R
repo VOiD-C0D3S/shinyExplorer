@@ -50,4 +50,7 @@ test_that("default hooks handle icons, filtering, columns, and validation", {
   expect_true(default_validate_fn(df[1, ], mode = "dir")$valid)
   expect_true(default_validate_fn(df[0, ], mode = "save", save_name = "out.csv")$valid)
   expect_false(default_validate_fn(df[0, ], mode = "save", save_name = "bad|name")$valid)
+  expect_false(default_validate_fn(df[0, ], mode = "save", save_name = "CON.csv")$valid)
+  expect_false(default_validate_fn(df[0, ], mode = "save", save_name = "out.")$valid)
+  expect_false(default_validate_fn(df[0, ], mode = "save", save_name = c("a.csv", "b.csv"))$valid)
 })

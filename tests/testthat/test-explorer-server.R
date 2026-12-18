@@ -105,3 +105,78 @@ test_that("explorer_server clears filters and captures directory listing errors"
     }
   )
 })
+
+test_that("explorer_server safely handles malformed inputs, hidden paths, and save edge cases", {
+  tmp <- tempfile("xpl_srv_sec_")
+  dir.create(file.path(tmp, ".hidden_dir"), recursive = TRUE)
+  writeLines("secret", file.path(tmp, ".hidden_dir", "note.txt"))
+  writeLines("ok", file.path(tmp, "ok.csv"))
+  on.exit(unlink(tmp, recursive = TRUE, force = TRUE), add = TRUE)
+
+  # 1. Malformed WebSocket inputs and hidden navigation with show_hidden = FALSE
+  shiny::testServer(
+    explorer_server,
+    args = list(
+      roots = c(Work = tmp),
+      mode = "file",
+      show_hidden = FALSE,
+      allow_mkdir = FALSE
+    ),
+    {
+      session$setInputs(
+        xpl_history = "invalid_scalar",
+        xpl_mkdir = "invalid_scalar",
+        xpl_sort = list(col = c("name", "size")),
+        xpl_view_mode = c("grid", "details"),
+        xpl_ext_filter = c("All", "CSV"),
+        xpl_tree_toggle = list(root = c("Work", "Other"), rel_path = ""),
+        xpl_search = c("a", "b")
+      )
+      expect_equal(state$rel_path, "")
+
+      # Cannot navigate into hidden directory when show_hidden = FALSE
+      session$setInputs(xpl_nav = list(root = "Work", rel_path = ".hidden_dir"))
+      expect_equal(state$rel_path, "")
+      expect_match(state$validation_msg, "hidden paths")
+
+      # Multi-element rel_path triggers clean validation message instead of crash
+      session$setInputs(xpl_nav = list(root = "Work", rel_path = c("a", "b")))
+      expect_match(state$validation_msg, "single character string")
+
+      # Forged mkdir when allow_mkdir = FALSE fails cleanly
+      session$setInputs(xpl_mkdir = list(name = "newdir", t = 1))
+      expect_match(state$validation_msg, "disabled")
+      expect_false(dir.exists(file.path(tmp, "newdir")))
+    }
+  )
+
+  # 2. Save mode trims whitespace, rejects reserved names, and guards custom validate_fn
+  shiny::testServer(
+    explorer_server,
+    args = list(
+      roots = c(Work = tmp),
+      mode = "save",
+      validate_fn = function(selection, mode, save_name = NULL) {
+        # Intentionally permissive custom validator to test server-side provider guard
+        list(valid = TRUE, message = "")
+      }
+    ),
+    {
+      session$setInputs(xpl_save_name = "../escape.csv")
+      session$setInputs(xpl_confirm = 1)
+      expect_null(session$returned())
+      expect_match(state$validation_msg, "Path traversal")
+
+      session$setInputs(xpl_save_name = "CON.csv")
+      session$setInputs(xpl_confirm = 2)
+      expect_null(session$returned())
+      expect_match(state$validation_msg, "Invalid")
+
+      session$setInputs(xpl_save_name = "  trimmed_out.csv  ")
+      session$setInputs(xpl_confirm = 3)
+      res <- session$returned()
+      expect_equal(res$names, "trimmed_out.csv")
+      expect_equal(res$rel_paths, "trimmed_out.csv")
+    }
+  )
+})

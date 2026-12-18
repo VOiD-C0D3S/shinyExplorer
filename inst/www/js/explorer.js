@@ -38,7 +38,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function setShinyInput(overlay, suffix, value) {
@@ -632,7 +633,7 @@
                 '<div class="xpl-row' +
                 selCls +
                 '" style="grid-template-columns:' +
-                gridTemplate +
+                escapeHtml(gridTemplate) +
                 ';" data-xpl-rel-item="' +
                 escapeHtml(it.rel_path) +
                 '" data-xpl-isdir="' +
@@ -823,7 +824,8 @@
       escapeHtml(prev.modified || "-") +
       "</span></div>";
 
-    if (prev.kind === "image" && prev.data_uri) {
+    if (prev.kind === "image" && prev.data_uri &&
+        /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(prev.data_uri)) {
       body += '<img class="xpl-preview-img" src="' + escapeHtml(prev.data_uri) + '" alt="Preview" />';
     } else if (prev.kind === "text") {
       if (prev.table && Array.isArray(prev.table.headers) && prev.table.headers.length > 0) {

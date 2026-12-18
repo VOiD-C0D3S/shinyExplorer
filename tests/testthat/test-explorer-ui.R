@@ -221,3 +221,14 @@ test_that("build_explorer_modal renders modes, toggles, themes, and custom slots
   expect_match(html_save, "Custom Footer", fixed = TRUE)
   expect_match(html_save, "opacity: 0.99;", fixed = TRUE)
 })
+
+test_that("explorer.js includes XSS and data URI escaping guards", {
+  js_path <- system.file("www", "js", "explorer.js", package = "shinyExplorer")
+  if (!nzchar(js_path) && file.exists("inst/www/js/explorer.js")) {
+    js_path <- "inst/www/js/explorer.js"
+  }
+  js_txt <- paste(readLines(js_path, warn = FALSE), collapse = "\n")
+  expect_match(js_txt, "&#39;", fixed = TRUE)
+  expect_match(js_txt, "escapeHtml(gridTemplate)", fixed = TRUE)
+  expect_match(js_txt, "^data:image\\/(png|jpeg|gif|webp|svg\\+xml);base64,", fixed = TRUE)
+})

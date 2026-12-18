@@ -72,48 +72,12 @@ provider_resolve <- function(provider, root, rel_path = "", must_exist = TRUE) {
 
 #' @export
 provider_resolve.xpl_local_provider <- function(provider, root, rel_path = "", must_exist = TRUE) {
-  roots <- provider$roots
-  if (!is.character(root) || length(root) != 1L || !(root %in% names(roots))) {
-    stop(sprintf("Unknown root: '%s'", as.character(root)), call. = FALSE)
-  }
-
-  root_real <- roots[[root]]
-  clean_rel <- normalize_rel_path(rel_path)
-
-  candidate <- if (nzchar(clean_rel)) {
-    fs::path(root_real, clean_rel)
-  } else {
-    fs::path(root_real)
-  }
-
-  resolved_real <- if (fs::file_exists(candidate) || fs::dir_exists(candidate)) {
-    as.character(fs::path_real(candidate))
-  } else {
-    if (isTRUE(must_exist)) {
-      stop(sprintf("Path does not exist: '%s'", clean_rel), call. = FALSE)
-    }
-    parent_dir <- fs::path_dir(candidate)
-    if (!fs::dir_exists(parent_dir)) {
-      stop("Parent directory does not exist.", call. = FALSE)
-    }
-    parent_real <- as.character(fs::path_real(parent_dir))
-    assert_inside_root(parent_real, root_real)
-    as.character(fs::path(parent_real, fs::path_file(candidate)))
-  }
-
-  assert_inside_root(resolved_real, root_real)
-
-  final_rel <- if (identical(resolved_real, root_real)) {
-    ""
-  } else {
-    as.character(fs::path_rel(resolved_real, start = root_real))
-  }
-
-  list(
+  resolve_local_path(
+    provider = provider,
     root = root,
-    root_path = root_real,
-    rel_path = gsub("\\\\", "/", final_rel),
-    full_path = gsub("\\\\", "/", resolved_real)
+    rel_path = rel_path,
+    must_exist = must_exist,
+    allow_hidden = isTRUE(provider$show_hidden)
   )
 }
 
@@ -132,12 +96,17 @@ provider_list <- function(provider, root, rel_path = "", include_hidden = NULL) 
 
 #' @export
 provider_list.xpl_local_provider <- function(provider, root, rel_path = "", include_hidden = NULL) {
-  target <- provider_resolve(provider, root = root, rel_path = rel_path, must_exist = TRUE)
+  show_dot <- if (is.null(include_hidden)) isTRUE(provider$show_hidden) else isTRUE(include_hidden)
+  target <- resolve_local_path(
+    provider = provider,
+    root = root,
+    rel_path = rel_path,
+    must_exist = TRUE,
+    allow_hidden = show_dot
+  )
   if (!fs::dir_exists(target$full_path)) {
     stop(sprintf("Target is not a directory: '%s'", target$rel_path), call. = FALSE)
   }
-
-  show_dot <- if (is.null(include_hidden)) provider$show_hidden else isTRUE(include_hidden)
 
   entries <- tryCatch(
     fs::dir_ls(target$full_path, all = show_dot, fail = FALSE),
@@ -273,6 +242,8 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
   target <- provider_resolve(provider, root = root, rel_path = rel_path, must_exist = TRUE)
   info <- fs::file_info(target$full_path)
   is_dir <- fs::dir_exists(target$full_path)
+  entry_type <- tolower(as.character(info$type %||% ""))
+  fsize <- suppressWarnings(as.numeric(info$size))
   name <- if (nzchar(target$rel_path)) as.character(fs::path_file(target$full_path)) else root
   ext <- if (is_dir) "" else tolower(fs::path_ext(name))
 
@@ -283,13 +254,13 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
     full_path = target$full_path,
     is_dir = is_dir,
     ext = ext,
-    size = if (is_dir) "" else format_bytes(as.numeric(info$size)),
-    size_bytes = as.numeric(info$size),
+    size = if (is_dir || is.na(fsize)) "" else format_bytes(fsize),
+    size_bytes = fsize,
     modified = if (is.na(info$modification_time)) "" else format(info$modification_time, "%Y-%m-%d %H:%M:%S")
   )
 
   if (is_dir) {
-    children <- tryCatch(fs::dir_ls(target$full_path, fail = FALSE), error = function(e) character(0L))
+    children <- tryCatch(fs::dir_ls(target$full_path, all = isTRUE(provider$show_hidden), fail = FALSE), error = function(e) character(0L))
     child_is_dir <- if (length(children) > 0L) {
       tryCatch(fs::is_dir(children), error = function(e) rep(FALSE, length(children)))
     } else {
@@ -302,6 +273,12 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
     return(base)
   }
 
+  if (!identical(entry_type, "file") || is.na(fsize)) {
+    base$kind <- "binary"
+    base$too_large <- FALSE
+    return(base)
+  }
+
   text_exts <- c(
     "r", "rmd", "qmd", "rnw", "py", "js", "ts", "css", "scss", "html", "htm",
     "json", "yaml", "yml", "toml", "xml", "csv", "tsv", "txt", "md", "log",
@@ -309,7 +286,7 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
   )
   image_exts <- c("png", "jpg", "jpeg", "gif", "webp", "svg")
 
-  if (ext %in% image_exts && as.numeric(info$size) <= 2 * 1024 * 1024) {
+  if (ext %in% image_exts && fsize <= 2 * 1024 * 1024) {
     mime <- switch(
       ext,
       svg = "image/svg+xml",
@@ -317,14 +294,14 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
       jpeg = "image/jpeg",
       paste0("image/", ext)
     )
-    raw_bytes <- readBin(target$full_path, what = "raw", n = as.integer(info$size))
+    raw_bytes <- if (fsize > 0) readBin(target$full_path, what = "raw", n = as.integer(fsize)) else raw(0L)
     base$kind <- "image"
     base$data_uri <- paste0("data:", mime, ";base64,", base64_encode_raw(raw_bytes))
     return(base)
   }
 
-  if (ext %in% text_exts || (!nzchar(ext) && as.numeric(info$size) <= max_bytes)) {
-    n_read <- as.integer(min(as.numeric(info$size), max_bytes))
+  if (ext %in% text_exts || (!nzchar(ext) && fsize <= max_bytes)) {
+    n_read <- as.integer(min(fsize, max_bytes))
     raw_bytes <- if (n_read > 0L) readBin(target$full_path, what = "raw", n = n_read) else raw(0L)
     if (!any(raw_bytes == as.raw(0x00))) {
       txt <- rawToChar(raw_bytes)
@@ -332,7 +309,7 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
       txt <- iconv(txt, from = "UTF-8", to = "UTF-8", sub = "\uFFFD")
       base$kind <- "text"
       base$text <- txt
-      base$truncated <- as.numeric(info$size) > max_bytes
+      base$truncated <- fsize > max_bytes
       base$line_count <- if (nzchar(txt)) length(strsplit(txt, "\r?\n", perl = TRUE)[[1L]]) else 0L
       if (ext %in% c("csv", "tsv") && nzchar(trimws(txt))) {
         base$table <- parse_delimited_preview(txt, sep = if (ext == "tsv") "\t" else ",")
@@ -342,17 +319,91 @@ provider_preview.xpl_local_provider <- function(provider, root, rel_path = "", m
   }
 
   base$kind <- "binary"
-  base$too_large <- ext %in% image_exts && as.numeric(info$size) > 2 * 1024 * 1024
+  base$too_large <- ext %in% image_exts && fsize > 2 * 1024 * 1024
   base
 }
 
 # Internal helpers -------------------------------------------------------------
 
-normalize_rel_path <- function(rel_path) {
-  if (is.null(rel_path) || length(rel_path) == 0L || is.na(rel_path) || !nzchar(rel_path)) {
+resolve_local_path <- function(provider, root, rel_path = "", must_exist = TRUE, allow_hidden = TRUE) {
+  roots <- provider$roots
+  if (!is.character(root) || length(root) != 1L || is.na(root) || !(root %in% names(roots))) {
+    stop(sprintf("Unknown root: '%s'", paste(as.character(root), collapse = ", ")), call. = FALSE)
+  }
+
+  root_real <- roots[[root]]
+  clean_rel <- normalize_rel_path(rel_path, allow_hidden = allow_hidden)
+
+  candidate <- if (nzchar(clean_rel)) {
+    fs::path(root_real, clean_rel)
+  } else {
+    fs::path(root_real)
+  }
+
+  resolved_real <- if (isTRUE(fs::link_exists(candidate))) {
+    real_target <- tryCatch(
+      as.character(fs::path_real(candidate)),
+      error = function(e) NULL
+    )
+    if (is.null(real_target)) {
+      if (isTRUE(must_exist)) {
+        stop(sprintf("Path does not exist: '%s'", clean_rel), call. = FALSE)
+      }
+      stop("Access denied: target is a dangling symbolic link.", call. = FALSE)
+    }
+    real_target
+  } else if (fs::file_exists(candidate) || fs::dir_exists(candidate)) {
+    as.character(fs::path_real(candidate))
+  } else {
+    if (isTRUE(must_exist)) {
+      stop(sprintf("Path does not exist: '%s'", clean_rel), call. = FALSE)
+    }
+    if (nzchar(clean_rel)) {
+      validate_entry_name(as.character(fs::path_file(candidate)))
+    }
+    parent_dir <- fs::path_dir(candidate)
+    if (!fs::dir_exists(parent_dir)) {
+      stop("Parent directory does not exist.", call. = FALSE)
+    }
+    parent_real <- as.character(fs::path_real(parent_dir))
+    assert_inside_root(parent_real, root_real)
+    as.character(fs::path(parent_real, fs::path_file(candidate)))
+  }
+
+  assert_inside_root(resolved_real, root_real)
+
+  final_rel <- if (identical(resolved_real, root_real)) {
+    ""
+  } else {
+    gsub("\\\\", "/", as.character(fs::path_rel(resolved_real, start = root_real)))
+  }
+
+  if (!isTRUE(allow_hidden) && nzchar(final_rel)) {
+    final_parts <- strsplit(final_rel, "/", fixed = TRUE)[[1L]]
+    if (any(startsWith(final_parts, "."))) {
+      stop("Access denied: hidden paths are disabled by this provider.", call. = FALSE)
+    }
+  }
+
+  list(
+    root = root,
+    root_path = root_real,
+    rel_path = final_rel,
+    full_path = gsub("\\\\", "/", resolved_real)
+  )
+}
+
+normalize_rel_path <- function(rel_path, allow_hidden = TRUE) {
+  if (is.null(rel_path) || length(rel_path) == 0L) {
     return("")
   }
-  p <- gsub("\\\\", "/", as.character(rel_path[[1L]]))
+  if (!is.character(rel_path) || length(rel_path) != 1L) {
+    stop("Relative path must be a single character string.", call. = FALSE)
+  }
+  if (is.na(rel_path) || !nzchar(rel_path)) {
+    return("")
+  }
+  p <- gsub("\\\\", "/", rel_path)
   if (any(charToRaw(p) == as.raw(0x00))) {
     stop("Invalid null byte in path.", call. = FALSE)
   }
@@ -363,6 +414,9 @@ normalize_rel_path <- function(rel_path) {
   parts <- parts[nzchar(parts) & parts != "."]
   if (any(parts == "..")) {
     stop("Path traversal ('..') is not permitted.", call. = FALSE)
+  }
+  if (!isTRUE(allow_hidden) && any(startsWith(parts, "."))) {
+    stop("Access denied: hidden paths are disabled by this provider.", call. = FALSE)
   }
   paste(parts, collapse = "/")
 }
@@ -386,9 +440,19 @@ validate_entry_name <- function(name) {
 }
 
 is_invalid_filename <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name) || !nzchar(trimws(name))) {
+    return(TRUE)
+  }
   raw_bytes <- charToRaw(name)
   has_ctrl <- any(raw_bytes < as.raw(0x20))
-  name %in% c(".", "..") || has_ctrl || grepl('[<>:"/\\\\|?*]', name)
+  has_edge_ws_or_dot <- grepl("^[[:space:]]|[[:space:].]$", name)
+  stem <- toupper(sub("\\..*$", "", name))
+  reserved_win <- c("CON", "PRN", "AUX", "NUL", paste0("COM", 1:9), paste0("LPT", 1:9))
+  name %in% c(".", "..") ||
+    has_ctrl ||
+    has_edge_ws_or_dot ||
+    stem %in% reserved_win ||
+    grepl('[<>:"/\\\\|?*]', name)
 }
 
 empty_entries_df <- function() {

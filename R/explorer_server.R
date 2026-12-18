@@ -251,7 +251,9 @@ explorer_server <- function(id,
     })
 
     shiny::observeEvent(input$xpl_history, {
-      act <- as.character(input$xpl_history$action %||% "")
+      req_hist <- input$xpl_history
+      if (!is.list(req_hist)) return()
+      act <- as_scalar_chr(req_hist$action, "")
       if (act == "back" && length(state$back_stack) > 0L) {
         n <- length(state$back_stack)
         target <- state$back_stack[[n]]
@@ -277,6 +279,7 @@ explorer_server <- function(id,
     # Selection, search, filter, sort, view
     shiny::observeEvent(input$xpl_select, {
       rels <- as.character(unlist(input$xpl_select %||% character(0L)))
+      rels <- rels[!is.na(rels)]
       if (mode %in% c("file", "dir", "save") && length(rels) > 1L) {
         rels <- rels[[1L]]
       }
@@ -292,11 +295,11 @@ explorer_server <- function(id,
     }, ignoreNULL = FALSE)
 
     shiny::observeEvent(input$xpl_search, {
-      state$search <- as.character(input$xpl_search %||% "")
+      state$search <- as_scalar_chr(input$xpl_search, "")
     })
 
     shiny::observeEvent(input$xpl_ext_filter, {
-      nm <- as.character(input$xpl_ext_filter %||% "")
+      nm <- as_scalar_chr(input$xpl_ext_filter, "")
       if (nm %in% names(filter_map)) {
         state$ext_filter_name <- nm
       }
@@ -311,7 +314,8 @@ explorer_server <- function(id,
     shiny::observeEvent(input$xpl_sort, {
       req_sort <- input$xpl_sort
       if (!is.list(req_sort) || is.null(req_sort$col)) return()
-      col <- as.character(req_sort$col)
+      col <- as_scalar_chr(req_sort$col, "")
+      if (!nzchar(col)) return()
       if (identical(state$sort_col, col)) {
         state$sort_dir <- if (identical(state$sort_dir, "asc")) "desc" else "asc"
       } else {
@@ -321,7 +325,7 @@ explorer_server <- function(id,
     })
 
     shiny::observeEvent(input$xpl_view_mode, {
-      vm <- as.character(input$xpl_view_mode %||% "details")
+      vm <- as_scalar_chr(input$xpl_view_mode, "details")
       if (vm %in% c("details", "grid")) {
         state$view_mode <- vm
       }
@@ -332,19 +336,21 @@ explorer_server <- function(id,
     })
 
     shiny::observeEvent(input$xpl_save_name, {
-      state$save_name <- as.character(input$xpl_save_name %||% "")
+      state$save_name <- as_scalar_chr(input$xpl_save_name, "")
       state$validation_msg <- ""
     })
 
     shiny::observeEvent(input$xpl_tree_toggle, {
       req_tree <- input$xpl_tree_toggle
-      if (!is.list(req_tree) || is.null(req_tree$root)) return()
-      key <- paste0(req_tree$root, "::", req_tree$rel_path %||% "")
+      if (!is.list(req_tree) || !is.character(req_tree$root) || length(req_tree$root) != 1L || is.na(req_tree$root)) return()
+      tree_rel <- if (is.null(req_tree$rel_path)) "" else req_tree$rel_path
+      if (!is.character(tree_rel) || length(tree_rel) != 1L || is.na(tree_rel)) return()
+      key <- paste0(req_tree$root, "::", tree_rel)
       if (!is.null(state$expanded_trees[[key]])) {
         state$expanded_trees[[key]] <- NULL
       } else {
         children <- tryCatch(
-          provider_tree(provider, root = req_tree$root, rel_path = req_tree$rel_path %||% ""),
+          provider_tree(provider, root = req_tree$root, rel_path = tree_rel),
           error = function(e) empty_entries_df()
         )
         state$expanded_trees[[key]] <- children
@@ -352,7 +358,9 @@ explorer_server <- function(id,
     })
 
     shiny::observeEvent(input$xpl_mkdir, {
-      folder_name <- as.character(input$xpl_mkdir$name %||% "")
+      req_mk <- input$xpl_mkdir
+      if (!is.list(req_mk)) return()
+      folder_name <- as_scalar_chr(req_mk$name, "")
       res <- tryCatch(
         provider_mkdir(provider, root = state$root, rel_path = state$rel_path, name = folder_name),
         error = function(e) {
@@ -373,21 +381,29 @@ explorer_server <- function(id,
 
     shiny::observeEvent(input$xpl_confirm, {
       sel <- selected_items()
-      check <- validate_fn(sel, mode = mode, save_name = state$save_name)
+      clean_save_name <- trimws(as_scalar_chr(state$save_name, ""))
+      check <- validate_fn(sel, mode = mode, save_name = clean_save_name)
       if (!isTRUE(check$valid)) {
         state$validation_msg <- check$message %||% "Invalid selection."
         return()
       }
 
-      confirmed_val <- build_confirmed_result(
-        provider = provider,
-        mode = mode,
-        root = state$root,
-        rel_path = state$rel_path,
-        full_path = state$full_path,
-        selection = sel,
-        save_name = state$save_name
+      confirmed_val <- tryCatch(
+        build_confirmed_result(
+          provider = provider,
+          mode = mode,
+          root = state$root,
+          rel_path = state$rel_path,
+          full_path = state$full_path,
+          selection = sel,
+          save_name = clean_save_name
+        ),
+        error = function(e) {
+          state$validation_msg <- conditionMessage(e)
+          NULL
+        }
       )
+      if (is.null(confirmed_val)) return()
       state$validation_msg <- ""
       state$confirmed <- confirmed_val
       close_modal()
@@ -445,6 +461,14 @@ explorer_server <- function(id,
 }
 
 # Internal server helpers ------------------------------------------------------
+
+as_scalar_chr <- function(x, default = "") {
+  if (is.null(x) || length(x) == 0L || is.list(x)) {
+    return(default)
+  }
+  val <- as.character(x[[1L]])
+  if (is.na(val)) default else val
+}
 
 sort_entries_df <- function(df, col = "name", dir = "asc", columns = explorer_columns()) {
   if (nrow(df) <= 1L) return(df)

@@ -31,6 +31,6 @@ You can expect an initial acknowledgment within 72 hours and coordinated updates
 
 Because `shinyExplorer` exposes server-side filesystem browsing to Shiny clients, reports affecting these boundaries are especially relevant:
 
-- **Root-jail enforcement (`R/provider.R`)**: `local_provider()` normalizes paths and rejects `..` traversal, drive-prefix/absolute overrides, null bytes, and symlinks resolving outside configured `roots`.
-- **File preview bounds (`provider_preview()`)**: Text previews are bounded by `max_bytes` (default 24 KB), null-byte checked, and image previews are restricted to safe web formats up to 2 MB.
-- **Client rendering (`inst/www/js/explorer.js`)**: File names, paths, table cells, and error messages rendered into the DOM must be properly HTML-escaped to prevent XSS.
+- **Root-jail enforcement (`R/provider.R`)**: `local_provider()` normalizes paths and rejects `..` traversal, drive-prefix/absolute overrides, null bytes, dangling symlinks, hidden dot-path access when `show_hidden = FALSE`, invalid/reserved filenames, and symlinks resolving outside configured `roots`.
+- **File preview bounds (`provider_preview()`)**: Text previews are bounded by `max_bytes` (default 24 KB), restricted to regular files with known size, null-byte checked, and image previews are restricted to safe web formats up to 2 MB.
+- **Client rendering (`inst/www/js/explorer.js`)**: File names, paths, table cells, grid column styles, and error messages rendered into the DOM must be properly HTML-escaped, and image `data:` URIs validated, to prevent XSS.

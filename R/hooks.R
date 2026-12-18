@@ -151,8 +151,11 @@ default_validate_fn <- function(selection,
   }
 
   if (mode == "save") {
+    if (!is.null(save_name) && (!is.character(save_name) || length(save_name) != 1L)) {
+      return(list(valid = FALSE, message = "Invalid file name."))
+    }
     fname <- trimws(as.character(save_name %||% ""))
-    if (!nzchar(fname)) {
+    if (is.na(fname) || !nzchar(fname)) {
       return(list(valid = FALSE, message = "Enter a file name to save."))
     }
     if (is_invalid_filename(fname)) {

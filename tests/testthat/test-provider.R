@@ -62,3 +62,60 @@ test_that("provider_list, provider_tree, provider_mkdir, and provider_preview wo
   expect_equal(prev_bin$kind, "binary")
   expect_false(prev_bin$too_large)
 })
+
+test_that("local_provider enforces hidden-path, filename, symlink, and preview bounds", {
+  tmp <- tempfile("xpl_sec_")
+  outside <- tempfile("xpl_outside_")
+  dir.create(file.path(tmp, ".secret"), recursive = TRUE)
+  dir.create(outside, recursive = TRUE)
+  writeLines("top secret", file.path(tmp, ".secret", "key.txt"))
+  writeLines("outside secret", file.path(outside, "ext.txt"))
+  on.exit({
+    unlink(tmp, recursive = TRUE, force = TRUE)
+    unlink(outside, recursive = TRUE, force = TRUE)
+  }, add = TRUE)
+
+  prov_no_hide <- local_provider(c(Work = tmp), show_hidden = FALSE, allow_mkdir = TRUE)
+  expect_error(provider_resolve(prov_no_hide, "Work", ".secret"), "hidden paths")
+  expect_error(provider_resolve(prov_no_hide, "Work", ".secret/key.txt"), "hidden paths")
+  expect_error(provider_preview(prov_no_hide, "Work", ".secret/key.txt"), "hidden paths")
+
+  prov_hide <- local_provider(c(Work = tmp), show_hidden = TRUE, allow_mkdir = TRUE)
+  expect_equal(provider_resolve(prov_hide, "Work", ".secret/key.txt")$rel_path, ".secret/key.txt")
+
+  # Reject non-scalar paths, Windows reserved names, drive prefixes, and trailing dots
+  expect_error(provider_resolve(prov_no_hide, "Work", c("a", "b")), "single character string")
+  expect_error(provider_resolve(prov_no_hide, "Work", "C:/Windows"), "Relative path")
+  expect_error(provider_resolve(prov_no_hide, "Work", "CON.csv", must_exist = FALSE), "Invalid")
+  expect_error(provider_resolve(prov_no_hide, "Work", "trailing.", must_exist = FALSE), "Invalid")
+  expect_error(provider_mkdir(prov_no_hide, "Work", "", "AUX"), "Invalid")
+
+  # Oversized image preview reports too_large = TRUE without reading payload
+  big_png <- file.path(tmp, "huge.png")
+  writeBin(raw(2 * 1024 * 1024 + 16L), big_png)
+  prev_big <- provider_preview(prov_no_hide, "Work", "huge.png")
+  expect_equal(prev_big$kind, "binary")
+  expect_true(prev_big$too_large)
+
+  # Small SVG image preview generates base64 data URI
+  writeLines('<svg xmlns="http://www.w3.org/2000/svg"></svg>', file.path(tmp, "icon.svg"))
+  prev_svg <- provider_preview(prov_no_hide, "Work", "icon.svg")
+  expect_equal(prev_svg$kind, "image")
+  expect_match(prev_svg$data_uri, "^data:image/svg\\+xml;base64,")
+
+  # Symlink containment and dangling symlink blocking (when OS allows symlinks)
+  dangling <- file.path(tmp, "dangling_out.txt")
+  escaping <- file.path(tmp, "escape_dir")
+  link_ok <- tryCatch({
+    fs::link_create(file.path(outside, "nonexistent.txt"), dangling)
+    fs::link_create(outside, escaping)
+    TRUE
+  }, error = function(e) FALSE)
+
+  if (link_ok) {
+    expect_error(provider_resolve(prov_no_hide, "Work", "dangling_out.txt", must_exist = TRUE), "Path does not exist")
+    expect_error(provider_resolve(prov_no_hide, "Work", "dangling_out.txt", must_exist = FALSE), "dangling symbolic link")
+    expect_error(provider_resolve(prov_no_hide, "Work", "escape_dir"), "outside the allowed root")
+    expect_false("escape_dir" %in% provider_list(prov_no_hide, "Work")$name)
+  }
+})
