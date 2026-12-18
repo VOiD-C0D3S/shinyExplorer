@@ -64,13 +64,13 @@ shinyExplorer::run_demo()
 - **Frontend Assets (`inst/www/`)**:
   - Serve all CSS, JS, and SVG assets through
     [`htmltools::htmlDependency()`](https://rstudio.github.io/htmltools/reference/htmlDependency.html)
-    ([`explorer_dependency()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_dependency.md)).
+    ([`explorer_dependency()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_dependency.md)).
   - Keep client-side code in clean vanilla ES6
     (`inst/www/js/explorer.js`) without introducing jQuery dependencies
     for new UI logic.
   - Scope all styles under `.xpl-modal` using `--xpl-*` CSS custom
     properties so
-    [`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md)
+    [`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md)
     and `bslib` themes work cleanly without leaking styles into host
     apps.
 - **Filesystem Security**:
@@ -94,4 +94,4 @@ shinyExplorer::run_demo()
     Windows/macOS/Linux and `test-coverage`) pass green.
 
 By participating in this project, you agree to abide by the [Code of
-Conduct](https://vatsal9195.github.io/shinyExplorer/CODE_OF_CONDUCT.md).
+Conduct](https://voidlogiclabs.github.io/shinyExplorer/CODE_OF_CONDUCT.md).

@@ -2,9 +2,9 @@
 
 Attaches `shinyExplorer` frontend dependencies when launching the modal
 programmatically via
-[`open_explorer()`](https://vatsal9195.github.io/shinyExplorer/reference/open_explorer.md)
+[`open_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md)
 without an
-[`explorer_button()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_button.md).
+[`explorer_button()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_button.md).
 
 ## Usage
 

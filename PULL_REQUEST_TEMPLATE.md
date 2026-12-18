@@ -29,5 +29,5 @@ Ran `devtools::check()` with 0 errors and 0 warnings
 Updated `NEWS.md` (if user-facing behavior changed)
 
 Visually verified
-[`shinyExplorer::run_demo()`](https://vatsal9195.github.io/shinyExplorer/reference/run_demo.md)
+[`shinyExplorer::run_demo()`](https://voidlogiclabs.github.io/shinyExplorer/reference/run_demo.md)
 (if UI, CSS, or JS changed)

@@ -11,9 +11,9 @@ security.
 Security
 
 [Get
-Started](https://vatsal9195.github.io/shinyExplorer/articles/shinyExplorer.md)
+Started](https://voidlogiclabs.github.io/shinyExplorer/articles/shinyExplorer.md)
 [Function
-Reference](https://vatsal9195.github.io/shinyExplorer/reference/index.md)
+Reference](https://voidlogiclabs.github.io/shinyExplorer/reference/index.md)
 [Try Live Playground](#interactive-playground)
 
 ## Interactive Playground
@@ -90,7 +90,7 @@ Confirmed Return Value — `picked()`
 ## Modal Anatomy & Interactive Slot Explorer
 
 Click any region below to inspect how
-[`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md)
+[`explorer_slots()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_slots.md)
 and behavior hooks plug into the modal shell.
 
 ![Annotated modal anatomy diagram showing the seven regions of
@@ -124,7 +124,7 @@ Status badges & validate_fn slot + hook
 `shinyExplorer` adapts automatically to
 [`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html)
 or lets you switch between four built-in presets, while
-[`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+[`local_provider()`](https://voidlogiclabs.github.io/shinyExplorer/reference/local_provider.md)
 enforces four layers of path containment on every request.
 
 ![Three-tier theming architecture and four built-in
@@ -142,7 +142,7 @@ Root-jailed security pipeline and S3 xpl_provider generics
 ``` r
 
 # install.packages("devtools")
-devtools::install_github("Vatsal9195/shinyExplorer")
+devtools::install_github("voidlogiclabs/shinyExplorer")
 
 # Launch the bundled multi-example Shiny demo
 shinyExplorer::run_demo()

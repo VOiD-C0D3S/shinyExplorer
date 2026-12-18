@@ -85,13 +85,13 @@ explorer_server(
 - theme:
 
   An
-  [`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md)
+  [`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md)
   object.
 
 - slots:
 
   An
-  [`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md)
+  [`explorer_slots()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_slots.md)
   object for pluggable toolbar, sidebar, preview, or footer components.
 
 - provider:
@@ -102,7 +102,7 @@ explorer_server(
 - columns:
 
   List of
-  [`explorer_column()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_column.md)
+  [`explorer_column()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_column.md)
   objects for Details view.
 
 - icon_fn:
@@ -124,4 +124,4 @@ A [`shiny::reactive()`](https://rdrr.io/pkg/shiny/man/reactive.html)
 expression returning `NULL` until the user confirms, then a list with
 `paths`, `rel_paths`, `root`, `names`, `mode`, and `is_dir`. Has `open`
 and `close` attributes for programmatic control via
-[`open_explorer()`](https://vatsal9195.github.io/shinyExplorer/reference/open_explorer.md).
+[`open_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md).

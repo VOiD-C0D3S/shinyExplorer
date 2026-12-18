@@ -18,7 +18,7 @@ Install the development version from GitHub:
 ``` r
 
 # install.packages("devtools")
-devtools::install_github("Vatsal9195/shinyExplorer")
+devtools::install_github("voidlogiclabs/shinyExplorer")
 ```
 
 To try the bundled multi-example Shiny app immediately:
@@ -31,9 +31,9 @@ shinyExplorer::run_demo()
 ## Minimal Shiny App
 
 Every picker pairs a UI trigger
-([`explorer_button()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_button.md))
+([`explorer_button()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_button.md))
 with
-[`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md)
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md)
 using a matching module `id`:
 
 ``` r
@@ -63,7 +63,7 @@ shinyApp(ui, server)
 
 ## Return Value Structure
 
-[`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md)
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md)
 returns a
 [`shiny::reactive()`](https://rdrr.io/pkg/shiny/man/reactive.html)
 expression whose value is `NULL` until the user confirms a selection.
@@ -81,7 +81,7 @@ Once confirmed, it evaluates to a named list:
 
 ## Picker Modes
 
-[`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md)
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md)
 supports four selection modes via `mode`:
 
 - **`"file"`**: Select a single existing file (double-clicking a file
@@ -109,15 +109,15 @@ save_target <- explorer_server(
 
 If you want to launch the modal from custom server logic (for example, a
 row button, menu item, or observer) instead of
-[`explorer_button()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_button.md),
+[`explorer_button()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_button.md),
 mount the assets with
-[`explorer_ui()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_ui.md)
+[`explorer_ui()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_ui.md)
 and call
-[`open_explorer()`](https://vatsal9195.github.io/shinyExplorer/reference/open_explorer.md)
+[`open_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md)
 /
-[`close_explorer()`](https://vatsal9195.github.io/shinyExplorer/reference/open_explorer.md)
+[`close_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md)
 on the reactive returned by
-[`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md):
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md):
 
 ``` r
 
@@ -177,8 +177,8 @@ Inside the open modal, users can navigate with:
 ## Next Steps
 
 - Customize presets, `bslib` inheritance, and `--xpl-*` CSS variables in
-  [`vignette("theming")`](https://vatsal9195.github.io/shinyExplorer/articles/theming.md).
+  [`vignette("theming")`](https://voidlogiclabs.github.io/shinyExplorer/articles/theming.md).
 - Add custom UI/server plugins, columns, and hooks in
-  [`vignette("pluggable-slots-and-hooks")`](https://vatsal9195.github.io/shinyExplorer/articles/pluggable-slots-and-hooks.md).
+  [`vignette("pluggable-slots-and-hooks")`](https://voidlogiclabs.github.io/shinyExplorer/articles/pluggable-slots-and-hooks.md).
 - Learn about root-jailing and custom storage backends in
-  [`vignette("providers-and-security")`](https://vatsal9195.github.io/shinyExplorer/articles/providers-and-security.md).
+  [`vignette("providers-and-security")`](https://voidlogiclabs.github.io/shinyExplorer/articles/providers-and-security.md).

@@ -15,7 +15,7 @@ default_filter_fn(items, query = "", ext_filter = NULL)
 - items:
 
   Data.frame returned by
-  [`provider_list()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_list.md).
+  [`provider_list()`](https://voidlogiclabs.github.io/shinyExplorer/reference/provider_list.md).
 
 - query:
 

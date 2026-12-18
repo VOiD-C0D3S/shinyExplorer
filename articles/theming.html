@@ -52,7 +52,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/Vatsal9195/shinyExplorer/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/voidlogiclabs/shinyExplorer/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
@@ -76,7 +76,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Theming and Visual Customization</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Vatsal9195/shinyExplorer/blob/main/vignettes/theming.Rmd" class="external-link"><code>vignettes/theming.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/voidlogiclabs/shinyExplorer/blob/main/vignettes/theming.Rmd" class="external-link"><code>vignettes/theming.Rmd</code></a></small>
       <div class="d-none name"><code>theming.Rmd</code></div>
     </div>
 
@@ -111,7 +111,7 @@ with tighter radius (<code>6px</code>).</li>
 <code>12px</code> typography for data-heavy apps.</li>
 </ul>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vatsal9195.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://voidlogiclabs.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dark_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explorer_theme.html">explorer_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"win11_dark"</span><span class="op">)</span></span>
 <span><span class="va">dark_theme</span><span class="op">$</span><span class="va">preset</span></span>
@@ -296,7 +296,7 @@ exposes the following CSS custom properties inside
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vatsal9195.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://voidlogiclabs.github.io/shinyExplorer/">shinyExplorer</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/page.html" class="external-link">page_fluid</a></span><span class="op">(</span></span>
 <span>  theme <span class="op">=</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, bootswatch <span class="op">=</span> <span class="st">"flatly"</span><span class="op">)</span>,</span>

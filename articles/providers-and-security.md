@@ -3,7 +3,7 @@
 All filesystem access in `shinyExplorer` flows through an S3
 `xpl_provider` interface rather than calling `fs` or base R file
 functions directly inside
-[`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md).
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md).
 This design enforces strict path containment for local disks while
 allowing custom remote or virtual storage backends.
 
@@ -16,7 +16,7 @@ Root-jailed security pipeline and S3 xpl_provider generics
 
 Because browser clients can modify JavaScript state or send crafted
 inputs over Shiny’s WebSocket,
-[`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+[`local_provider()`](https://voidlogiclabs.github.io/shinyExplorer/reference/local_provider.md)
 treats every incoming `root` and `rel_path` as untrusted and validates
 requests in four layers:
 
@@ -32,18 +32,18 @@ requests in four layers:
     [`fs::path_has_parent()`](https://fs.r-lib.org/reference/path_math.html)
     to remain inside the root jail. When resolving non-existent targets
     (such as
-    [`provider_mkdir()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_mkdir.md)
+    [`provider_mkdir()`](https://voidlogiclabs.github.io/shinyExplorer/reference/provider_mkdir.md)
     or `"save"` mode), the parent directory is resolved and verified
     instead.
 4.  **Directory Listing Guard**:
-    [`provider_list()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_list.md)
+    [`provider_list()`](https://voidlogiclabs.github.io/shinyExplorer/reference/provider_list.md)
     checks the real path of every child entry and drops any symlink
     pointing outside the root.
 
 ## Working Directly with `local_provider()`
 
 You can test and reuse
-[`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+[`local_provider()`](https://voidlogiclabs.github.io/shinyExplorer/reference/local_provider.md)
 directly from R:
 
 ``` r
@@ -90,7 +90,7 @@ try(provider_resolve(prov, root = "Workspace", rel_path = "../../etc/passwd"))
 
 ## Preview Safety Limits
 
-[`provider_preview()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_preview.md)
+[`provider_preview()`](https://voidlogiclabs.github.io/shinyExplorer/reference/provider_preview.md)
 guards Shiny sessions against oversized or binary payloads:
 
 - **Images** (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg` up to 2

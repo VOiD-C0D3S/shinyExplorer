@@ -2,7 +2,7 @@
 
 `shinyExplorer` isolates all modal styles under `.xpl-overlay` and
 `.xpl-modal` and uses a three-tier theming system powered by
-[`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md).
+[`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md).
 Styles neither leak out into your host application nor break when
 Bootstrap 3, Bootstrap 5, or `bslib` is active.
 
@@ -13,7 +13,7 @@ Three-tier theming architecture and built-in presets
 
 ## Tier 1: Built-in Presets
 
-[`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md)
+[`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md)
 ships with four ready-to-use visual presets:
 
 - `"win11"` *(default)*: Windows 11 File Explorer light appearance.
@@ -55,7 +55,7 @@ automatically.
 ## Tier 3: Accent, CSS Tokens, and Custom CSS
 
 For fine-grained brand styling,
-[`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md)
+[`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md)
 lets you override the accent color, any `--xpl-*` CSS custom property
 via `tokens`, extra container classes via `class`, and scoped CSS rules
 via `custom_css`:
@@ -89,7 +89,7 @@ str(brand_theme)
 
 Keys in `tokens` may omit the `--xpl-` prefix (e.g. `radius = "14px"`)
 or pass the full `--xpl-*` variable name;
-[`explorer_theme()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_theme.md)
+[`explorer_theme()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_theme.md)
 normalizes both forms into inline CSS custom properties on `.xpl-modal`.
 
 ## Available `--xpl-*` CSS Tokens

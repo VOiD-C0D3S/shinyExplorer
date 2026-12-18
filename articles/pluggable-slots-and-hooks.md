@@ -3,9 +3,9 @@
 `shinyExplorer` separates the core modal shell from domain-specific
 extensions. You can inject custom UI or full Shiny modules into four
 modal regions via
-[`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md),
+[`explorer_slots()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_slots.md),
 append computed columns in Details view via
-[`explorer_columns()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_columns.md),
+[`explorer_columns()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_columns.md),
 and swap icon, filter, and validation behavior through plain R hook
 functions.
 
@@ -16,7 +16,7 @@ Modal anatomy, pluggable slots, and behavior hooks
 
 ## Pluggable UI/Server Slots
 
-[`explorer_slots()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slots.md)
+[`explorer_slots()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_slots.md)
 accepts up to four slots corresponding to regions of the Explorer modal:
 
 - `toolbar`: Left side of the command toolbar next to **New folder**.
@@ -44,8 +44,8 @@ names(static_slots)
 ### Reactive `state` Contract for Slot Modules
 
 When `server = function(id, state)` is supplied to
-[`explorer_slot()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_slot.md),
-[`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md)
+[`explorer_slot()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_slot.md),
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md)
 initializes your module inside a nested namespace and passes a `state`
 list with:
 
@@ -102,9 +102,9 @@ custom_slots <- explorer_slots(
 ## Custom Details-View Columns
 
 Use
-[`explorer_columns()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_columns.md)
+[`explorer_columns()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_columns.md)
 and
-[`explorer_column()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_column.md)
+[`explorer_column()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_column.md)
 to append computed columns to the four defaults (`Name`,
 `Date modified`, `Type`, `Size`), or set `include_defaults = FALSE` to
 define your own layout from scratch. Columns are automatically aligned
@@ -131,7 +131,7 @@ vapply(cols, function(x) x$label, character(1L))
 
 ## Behavior Hooks
 
-[`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md)
+[`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md)
 accepts three functional hooks:
 
 ### 1. `icon_fn(item)`
@@ -158,9 +158,9 @@ custom_icon_fn <- function(item) {
 ### 2. `filter_fn(items, query, ext_filter)`
 
 Filters the data.frame returned by
-[`provider_list()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_list.md).
+[`provider_list()`](https://voidlogiclabs.github.io/shinyExplorer/reference/provider_list.md).
 By default,
-[`default_filter_fn()`](https://vatsal9195.github.io/shinyExplorer/reference/default_filter_fn.md)
+[`default_filter_fn()`](https://voidlogiclabs.github.io/shinyExplorer/reference/default_filter_fn.md)
 keeps folders visible when an extension filter is active so users can
 still traverse subdirectories:
 
@@ -183,7 +183,7 @@ default_filter_fn(sample_items, query = "", ext_filter = "csv")
 
 Runs when the user clicks **Open**, **Select Folder**, or **Save** and
 must return `list(valid = TRUE/FALSE, message = "...")`. You can wrap
-[`default_validate_fn()`](https://vatsal9195.github.io/shinyExplorer/reference/default_validate_fn.md)
+[`default_validate_fn()`](https://voidlogiclabs.github.io/shinyExplorer/reference/default_validate_fn.md)
 to add domain-specific constraints:
 
 ``` r

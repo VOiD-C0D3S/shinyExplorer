@@ -14,7 +14,7 @@ explorer_columns(..., include_defaults = TRUE)
 - ...:
 
   Additional
-  [`explorer_column()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_column.md)
+  [`explorer_column()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_column.md)
   objects.
 
 - include_defaults:

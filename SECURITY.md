@@ -19,7 +19,7 @@ Instead, report them privately using one of the following channels:
 
 1.  **GitHub Security Advisories** (preferred): Open a private draft
     advisory at
-    <https://github.com/Vatsal9195/shinyExplorer/security/advisories/new>.
+    <https://github.com/voidlogiclabs/shinyExplorer/security/advisories/new>.
 2.  **Email**: Send details to **<vtslgarg77@gmail.com>** with
     `[shinyExplorer Security]` in the subject line.
 
@@ -36,12 +36,12 @@ Because `shinyExplorer` exposes server-side filesystem browsing to Shiny
 clients, reports affecting these boundaries are especially relevant:
 
 - **Root-jail enforcement (`R/provider.R`)**:
-  [`local_provider()`](https://vatsal9195.github.io/shinyExplorer/reference/local_provider.md)
+  [`local_provider()`](https://voidlogiclabs.github.io/shinyExplorer/reference/local_provider.md)
   normalizes paths and rejects `..` traversal, drive-prefix/absolute
   overrides, null bytes, and symlinks resolving outside configured
   `roots`.
 - **File preview bounds
-  ([`provider_preview()`](https://vatsal9195.github.io/shinyExplorer/reference/provider_preview.md))**:
+  ([`provider_preview()`](https://voidlogiclabs.github.io/shinyExplorer/reference/provider_preview.md))**:
   Text previews are bounded by `max_bytes` (default 24 KB), null-byte
   checked, and image previews are restricted to safe web formats up to 2
   MB.

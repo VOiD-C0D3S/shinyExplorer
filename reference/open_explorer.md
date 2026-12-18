@@ -15,7 +15,7 @@ close_explorer(explorer)
 - explorer:
 
   The object returned by
-  [`explorer_server()`](https://vatsal9195.github.io/shinyExplorer/reference/explorer_server.md).
+  [`explorer_server()`](https://voidlogiclabs.github.io/shinyExplorer/reference/explorer_server.md).
 
 ## Value
 
